@@ -1,13 +1,12 @@
 /**
  * @file AboutTeacherView.tsx
- * صفحة "عن البشمهندس" بتصميم تحريري ثلاثي الأبعاد وهوية برمجية واضحة
+ * صفحة "عن البشمهندس" الموحدة بمتغيرات Ustaz Design System (متكيفة 100% مع الـ 100 ثيم الفاتح والداكن)
  */
 
 import React from 'react';
 import { motion } from 'motion/react';
 import { siteConfig } from '../../config/site';
 import { useApp } from '../../context/AppContext';
-import { ASSETS_3D, PerspectiveCard, ShowcaseImage3D } from '../common/TechVisuals';
 import {
   CheckCircle2,
   Terminal,
@@ -16,9 +15,9 @@ import {
   Cpu,
   Code2,
   ArrowLeft,
-  Braces,
   FileCheck2,
   Smartphone,
+  Award,
 } from 'lucide-react';
 
 export const AboutTeacherView: React.FC = () => {
@@ -27,118 +26,113 @@ export const AboutTeacherView: React.FC = () => {
   const renderWhyIcon = (iconName: string) => {
     switch (iconName) {
       case 'Code2':
-        return <Code2 className="w-5 h-5 text-[var(--color-primary)]" />;
+        return <Code2 className="w-5 h-5 text-[var(--th-primary)]" />;
       case 'FileCheck2':
-        return <FileCheck2 className="w-5 h-5 text-[var(--color-secondary)]" />;
+        return <FileCheck2 className="w-5 h-5 text-[var(--th-secondary)]" />;
       default:
-        return <Smartphone className="w-5 h-5 text-[var(--color-accent)]" />;
+        return <Smartphone className="w-5 h-5" style={{ color: 'var(--th-success)' }} />;
     }
   };
 
   return (
-    <div className="py-10 sm:py-14 pb-20 bg-[var(--bg-canvas)] bg-tech-grid min-h-screen transition-colors text-right">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        {/* البطاقة التعريفية الرئيسية مع صورة ثلاثية الأبعاد */}
+    <div className="relative overflow-hidden py-8 sm:py-12 pb-24 lg:pb-16 min-h-screen text-right">
+      {/* خلفيات ضوئية ناعمة بدون شبكات */}
+      <div
+        aria-hidden="true"
+        className="ambient-orb-a absolute -top-24 right-[8%] w-72 h-72 rounded-full blur-[110px] opacity-20 pointer-events-none"
+        style={{ background: 'var(--th-primary)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="ambient-orb-b absolute top-1/2 -left-24 w-72 h-72 rounded-full blur-[110px] opacity-15 pointer-events-none"
+        style={{ background: 'var(--th-secondary)' }}
+      />
+
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+        {/* البطاقة التعريفية الرئيسية */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-          className="bg-[var(--bg-surface)] rounded-[2rem] p-6 sm:p-10 lg:p-12 border border-[var(--border-subtle)] shadow-xl relative overflow-hidden"
+          transition={{ duration: 0.4 }}
+          className="th-card-lg p-6 sm:p-10 lg:p-12"
         >
-          <div
-            aria-hidden="true"
-            className="absolute -top-24 -left-24 w-72 h-72 rounded-full blur-[110px] opacity-15 pointer-events-none"
-            style={{ backgroundColor: 'var(--color-primary)' }}
-          />
-
-          <div className="relative grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* إطار الصورة الشخصية التفاعلي */}
-            <div className="md:col-span-5 flex justify-center perspective-stage">
-              <div className="relative w-full max-w-[300px]">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* صورة المدرس */}
+            <div className="md:col-span-5 flex justify-center">
+              <div className="relative w-full max-w-[290px]">
                 <div
-                  aria-hidden="true"
-                  className="hidden sm:flex absolute -top-4 -right-4 z-20 w-11 h-11 rounded-2xl bg-[#0B1120] border border-blue-400/35 shadow-xl items-center justify-center text-blue-400 float-slow"
+                  className="p-2.5 th-surface-variant shadow-xl"
+                  style={{ borderRadius: 'var(--th-radius-lg)' }}
                 >
-                  <Braces className="w-5 h-5" />
-                </div>
-
-                <PerspectiveCard
-                  maxTilt={5}
-                  className="rounded-[1.75rem] bg-[#0B1120] p-2.5 border border-slate-700/70 shadow-2xl"
-                >
-                  <div className="flex items-center justify-between px-3 py-1.5 mb-2 rounded-xl bg-slate-900/90 text-[10px] font-mono text-slate-400">
-                    <div className="flex items-center gap-1" dir="ltr">
-                      <span className="w-2 h-2 rounded-full bg-rose-400/80" />
-                      <span className="w-2 h-2 rounded-full bg-amber-400/80" />
-                      <span className="w-2 h-2 rounded-full bg-emerald-400/80" />
-                    </div>
-                    <span className="text-blue-400 font-bold" dir="ltr">
-                      mentor.profile
-                    </span>
-                  </div>
-                  <div className="relative aspect-[4/4.5] rounded-2xl overflow-hidden bg-slate-900">
+                  <div
+                    className="relative aspect-[4/4.5] overflow-hidden bg-slate-900"
+                    style={{ borderRadius: 'var(--th-radius-md)' }}
+                  >
                     <img
                       src={siteConfig.teacher.avatarUrl}
                       alt={siteConfig.teacher.name}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover object-top"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#090D16]/75 via-transparent to-transparent" />
-                    <div className="absolute bottom-3 inset-x-3 flex items-center justify-between text-white text-xs font-bold">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                    <div className="absolute bottom-3 inset-x-3 flex items-center justify-between text-white text-xs font-extrabold">
                       <span className="truncate">{siteConfig.teacher.shortName}</span>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <CheckCircle2
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: 'var(--th-success)' }}
+                      />
                     </div>
                   </div>
-                </PerspectiveCard>
+                </div>
               </div>
             </div>
 
-            {/* السيرة المهنية والأرقام */}
-            <div className="md:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[var(--color-primary)]">
-                <Terminal className="w-4 h-4" />
+            {/* السيرة والأرقام */}
+            <div className="md:col-span-7 space-y-5 min-w-0">
+              <div className="inline-flex items-center gap-2 px-3 py-1 th-surface-variant text-xs font-extrabold text-[var(--th-primary)]">
+                <Terminal className="w-3.5 h-3.5 shrink-0" />
                 <span>الهوية المهنية والأكاديمية</span>
               </div>
 
-              <div className="space-y-1.5">
-                <h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] font-black text-[var(--text-primary)] leading-tight">
-                  {siteConfig.teacher.name}
+              <div className="space-y-2">
+                <h1 className="hero-headline text-2xl sm:text-4xl lg:text-[2.5rem] font-extrabold text-[var(--th-text)]">
+                  <span className="hero-name-highlight">{siteConfig.teacher.name}</span>
                 </h1>
-                <h2 className="text-sm sm:text-lg font-extrabold text-[var(--color-primary)]">
+                <h2 className="text-sm sm:text-lg font-extrabold text-[var(--th-primary)]">
                   {siteConfig.teacher.title}
                 </h2>
               </div>
 
-              <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+              <p className="text-xs sm:text-base text-[var(--th-text-muted)] leading-relaxed font-medium">
                 {siteConfig.teacher.bio}
               </p>
 
-              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[var(--border-subtle)]">
-                <div>
-                  <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[var(--text-primary)]">
+              <div className="grid grid-cols-3 gap-3 pt-5 border-t border-[var(--th-outline)]">
+                <div className="th-surface-variant p-3 sm:p-4 text-center">
+                  <div className="text-xl sm:text-3xl font-black font-mono tabular-nums text-[var(--th-text)]">
                     +{siteConfig.teacher.experienceYears}
                   </div>
-                  <div className="text-xs text-[var(--text-muted)] font-semibold mt-0.5">
+                  <div className="text-[11px] sm:text-xs text-[var(--th-text-muted)] font-bold mt-0.5">
                     سنوات خبرة
                   </div>
                 </div>
-                <div className="border-r border-[var(--border-subtle)] pr-4">
-                  <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[var(--text-primary)]">
+                <div className="th-surface-variant p-3 sm:p-4 text-center">
+                  <div className="text-xl sm:text-3xl font-black font-mono tabular-nums text-[var(--th-text)]">
                     +{siteConfig.teacher.studentsCount.toLocaleString('ar-EG')}
                   </div>
-                  <div className="text-xs text-[var(--text-muted)] font-semibold mt-0.5">
-                    طالب وطالبة
+                  <div className="text-[11px] sm:text-xs text-[var(--th-text-muted)] font-bold mt-0.5">
+                    طالب
                   </div>
                 </div>
-                <div className="border-r border-[var(--border-subtle)] pr-4">
+                <div className="th-surface-variant p-3 sm:p-4 text-center">
                   <div
-                    className="text-2xl sm:text-3xl font-black font-mono tabular-nums"
-                    style={{ color: 'var(--color-accent)' }}
+                    className="text-xl sm:text-3xl font-black font-mono tabular-nums"
+                    style={{ color: 'var(--th-success)' }}
                   >
                     %{siteConfig.teacher.successRate}
                   </div>
-                  <div className="text-xs text-[var(--text-muted)] font-semibold mt-0.5">
-                    نسبة التفوق
+                  <div className="text-[11px] sm:text-xs text-[var(--th-text-muted)] font-bold mt-0.5">
+                    التفوق
                   </div>
                 </div>
               </div>
@@ -146,98 +140,108 @@ export const AboutTeacherView: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* قسم الرؤية وهندسة الذكاء الاصطناعي */}
+        {/* بانر الرؤية التعليمية المتدرج بالثيم النشط */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
-          className="grid grid-cols-1 lg:grid-cols-12 rounded-[2rem] overflow-hidden border border-slate-700/70 bg-[#090D16] text-white shadow-2xl"
+          transition={{ duration: 0.4 }}
+          className="relative overflow-hidden p-7 sm:p-10 lg:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6"
+          style={{
+            background: 'var(--th-gradient-brand)',
+            color: 'var(--th-on-primary)',
+            borderRadius: 'var(--th-radius-lg)',
+            boxShadow: 'var(--th-shadow)',
+          }}
         >
-          <div className="lg:col-span-6 p-8 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5">
-            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-blue-300">
-              <Cpu className="w-4 h-4" />
+          <div
+            aria-hidden="true"
+            className="ambient-orb-b absolute -bottom-16 -left-12 w-56 h-56 rounded-full bg-white/15 blur-3xl pointer-events-none"
+          />
+          <div className="relative space-y-3 max-w-2xl min-w-0">
+            <div className="inline-flex items-center gap-2 text-xs font-black opacity-90">
+              <Cpu className="w-4 h-4 shrink-0" />
               <span>الرؤية التعليمية</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black leading-snug text-white">
+            <h2 className="text-xl sm:text-3xl font-black leading-snug">
               {siteConfig.teacher.tagline}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              نركز على بناء العقلية الهندسية للطالب منذ الخطوة الأولى — لا نكتفي بشرح نظري عابر، بل نربط كل قاعدة برمجية ومفهوم في الذكاء الاصطناعي بتطبيقات عملية وأمثلة امتحانية واقعية.
+            <p className="text-xs sm:text-sm opacity-90 leading-relaxed font-medium">
+              نركز على بناء العقلية الهندسية للطالب منذ الخطوة الأولى — نربط كل قاعدة برمجية ومفهوم في الذكاء الاصطناعي بتطبيقات عملية وأمثلة امتحانية واقعية.
             </p>
-            <div className="flex flex-wrap items-center gap-5 pt-2 text-xs font-bold text-slate-200">
-              <span className="inline-flex items-center gap-1.5">
-                <Code2 className="w-4 h-4 text-blue-400" />
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-extrabold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/15">
+                <Code2 className="w-4 h-4 shrink-0" />
                 <span>تأسيس برمجي عملي</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Cpu className="w-4 h-4 text-violet-400" />
-                <span>مفاهيم الذكاء الاصطناعي</span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/15">
+                <Award className="w-4 h-4 shrink-0" />
+                <span>تأهيل كامل للامتحان</span>
               </span>
             </div>
           </div>
 
-          <div className="lg:col-span-6 relative min-h-[260px]">
-            <ShowcaseImage3D
-              src={ASSETS_3D.teacherAiCore}
-              alt="نواة هندسة البرمجة والذكاء الاصطناعي"
-              className="w-full h-full"
-              imgClassName="opacity-90 object-center transition-transform duration-700 hover:scale-105"
-            />
-            <div
-              aria-hidden="true"
-              className="hidden lg:block absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#090D16] to-transparent"
-            />
-          </div>
+          <button
+            type="button"
+            onClick={() => navigateTo('courses')}
+            className="relative min-h-[48px] px-7 font-black text-sm inline-flex items-center gap-2 shrink-0 transition-transform hover:-translate-y-0.5 active:scale-95"
+            style={{
+              backgroundColor: 'var(--th-on-primary)',
+              color: 'var(--th-primary)',
+              borderRadius: 'var(--th-radius-btn)',
+            }}
+          >
+            <span>تصفح الكورسات</span>
+            <ArrowLeft className="w-4 h-4" />
+          </button>
         </motion.div>
 
         {/* منهجية التدريس */}
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[var(--color-primary)]" />
-            <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)]">
-              منهجية تدريس {siteConfig.teacher.subject} مع {siteConfig.teacher.name}
+            <Sparkles className="w-5 h-5 text-[var(--th-primary)] shrink-0" />
+            <h2 className="text-lg sm:text-2xl font-black text-[var(--th-text)]">
+              منهجية تدريس {siteConfig.teacher.subject}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
             {siteConfig.copy.whyUs.map((item, idx) => (
-              <PerspectiveCard
+              <div
                 key={item.id}
-                maxTilt={4.5}
-                className="rounded-[1.75rem]"
+                className="th-card p-6 space-y-4 hover:-translate-y-0.5"
               >
-                <div className="h-full p-6 sm:p-7 rounded-[1.75rem] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)]/60 transition-colors shadow-sm space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="w-11 h-11 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-center">
-                      {renderWhyIcon(item.icon)}
-                    </div>
-                    <span className="text-xs font-mono font-bold text-[var(--text-muted)]">
-                      0{idx + 1} · {item.metric}
-                    </span>
+                <div className="flex items-center justify-between gap-2">
+                  <div
+                    className="w-11 h-11 flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor: 'var(--th-primary-container)',
+                      borderRadius: 'var(--th-radius-sm)',
+                    }}
+                  >
+                    {renderWhyIcon(item.icon)}
                   </div>
-                  <div className="space-y-1.5">
-                    <h3 className="text-base font-black text-[var(--text-primary)]">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
+                  <span className="text-[11px] font-mono font-bold text-[var(--th-text-muted)]">
+                    0{idx + 1} · {item.metric}
+                  </span>
                 </div>
-              </PerspectiveCard>
+                <div className="space-y-1.5">
+                  <h3 className="text-base font-black text-[var(--th-text)]">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-[var(--th-text-muted)] leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
 
-        {/* دعوة للبدء */}
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+        {/* دعوة للتواصل */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
           <button
+            type="button"
             onClick={() => navigateTo('courses')}
-            className="px-8 py-4 rounded-2xl text-white font-extrabold text-xs sm:text-sm shadow-xl transition-transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2"
-            style={{
-              background: `linear-gradient(135deg, var(--color-primary), var(--color-secondary))`,
-            }}
+            className="th-btn-primary text-sm px-8 py-3.5"
           >
             <span>استعراض الكورسات المتاحة</span>
             <ArrowLeft className="w-4 h-4" />
@@ -246,10 +250,10 @@ export const AboutTeacherView: React.FC = () => {
             href={siteConfig.contact.whatsappDirectUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-7 py-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--color-accent)] text-[var(--text-primary)] font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors"
+            className="th-btn-outline text-sm px-7 py-3.5"
           >
             <span>تواصل عبر واتساب</span>
-            <ExternalLink className="w-4 h-4 text-[var(--color-accent)]" />
+            <ExternalLink className="w-4 h-4" style={{ color: 'var(--th-success)' }} />
           </a>
         </div>
       </div>

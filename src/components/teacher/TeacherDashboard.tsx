@@ -14,6 +14,10 @@ import { hashSecretWithSalt } from '../../lib/security';
 import { Course, Module, Lesson, Quiz, Question } from '../../types';
 import { StudyAllCourseStudio } from '../studyall/StudyAllCourseStudio';
 import { StudyAllExamStudio } from '../studyall/StudyAllExamStudio';
+import { ThemeStudio } from '../theme/ThemeStudio';
+import { GroupsAndAnnouncementsPanel } from './GroupsAndAnnouncementsPanel';
+import { FeatureFlagsAndDiagnosticsPanel } from './FeatureFlagsAndDiagnosticsPanel';
+import { ActivityAreaChart } from './ActivityAreaChart';
 import {
   getActiveSecretKeyString,
   setActiveSecretKeyString,
@@ -64,6 +68,8 @@ type TeacherTab =
   | 'students'
   | 'quizzes'
   | 'announcements'
+  | 'themes'
+  | 'diagnostics'
   | 'branding';
 
 type StudioSubTab = 'curriculum' | 'settings' | 'course-codes';
@@ -201,10 +207,21 @@ export const TeacherDashboard: React.FC = () => {
   const [cfgDarkPrimary, setCfgDarkPrimary] = useState(siteConfig.colors.dark.primary);
   const [cfgStudyAllKey, setCfgStudyAllKey] = useState(() => getActiveSecretKeyString());
   const [showSqlSchemaModal, setShowSqlSchemaModal] = useState(false);
+  const [overviewSearch, setOverviewSearch] = useState('');
 
   const studioCourse = courses.find((c) => c.id === studioCourseId) || null;
   const pendingPayments = payments.filter((p) => p.status === 'pending');
   const unusedCodesCount = activationCodes.filter((c) => !c.isUsed).length;
+  const filteredOverviewCourses = courses.filter((c) => {
+    const q = overviewSearch.trim().toLowerCase();
+    if (!q) return true;
+    return c.title.toLowerCase().includes(q) || (c.gradeLabel || '').toLowerCase().includes(q);
+  });
+  const filteredOverviewStudents = students.filter((s) => {
+    const q = overviewSearch.trim().toLowerCase();
+    if (!q) return true;
+    return s.name.toLowerCase().includes(q) || s.phone.includes(q);
+  });
 
   // فتح استوديو الكورس وتحميل بيانات الإعدادات
   const openCourseStudio = (course: Course, initialSubTab: StudioSubTab = 'curriculum') => {
@@ -938,268 +955,437 @@ export const TeacherDashboard: React.FC = () => {
       badge: students.length || undefined,
     },
     { id: 'quizzes', label: 'بنك الامتحانات', icon: <FileQuestion className="w-4 h-4" /> },
-    { id: 'announcements', label: 'الإعلانات والتنبيهات', icon: <Bell className="w-4 h-4" /> },
-    { id: 'branding', label: 'إعدادات المنصة و Cloudflare', icon: <Palette className="w-4 h-4" /> },
+    { id: 'announcements', label: 'المجموعات والإعلانات', icon: <Bell className="w-4 h-4" /> },
+    { id: 'themes', label: 'استوديو الثيمات (100 ثيم)', icon: <Palette className="w-4 h-4" /> },
+    { id: 'diagnostics', label: 'الوحدات والنسخ والتشخيص', icon: <Cloud className="w-4 h-4" /> },
+    { id: 'branding', label: 'إعدادات الهوية والأمان', icon: <Settings className="w-4 h-4" /> },
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] py-8 transition-colors text-right">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* رأس لوحة تحكم البشمهندس */}
-        <div className="bg-[var(--bg-surface)] rounded-3xl p-6 sm:p-8 border border-[var(--border-subtle)] mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-[var(--th-bg)] py-5 sm:py-8 pb-24 lg:pb-10 transition-colors text-right">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-6">
+        {/* الشريط العلوي الحديث (Ref 1) */}
+        <header className="th-card-lg p-4 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
             <img
               src={siteConfig.teacher.avatarUrl}
               alt={siteConfig.teacher.name}
               referrerPolicy="no-referrer"
-              className="w-16 h-16 rounded-2xl object-cover object-top border-2 border-[var(--color-primary)] shrink-0"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover object-top border-2 shrink-0"
+              style={{ borderColor: 'var(--th-primary)' }}
             />
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[var(--color-primary)]">
-                  لوحة الإدارة والتحكم الكامل (محمية)
-                </span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] mt-0.5">
+            <div className="min-w-0">
+              <span className="text-[11px] font-extrabold text-[var(--th-primary)] block truncate">
+                لوحة الإدارة والتحكم
+              </span>
+              <h1 className="text-lg sm:text-2xl font-black text-[var(--th-text)] truncate">
                 مرحباً، {siteConfig.teacher.name}
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
-                تحكم كامل في إنشاء الكورسات، الوحدات، الفيديوهات، الامتحانات، وأكواد التفعيل.
+              <p className="text-[11px] sm:text-xs text-[var(--th-text-muted)] truncate">
+                إدارة الكورسات، الوحدات، الامتحانات، الطلبات والأكواد من مكان واحد
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {/* شريط البحث الكبسولي */}
+            <div className="relative flex-1 sm:flex-none sm:w-56 min-w-[160px]">
+              <Search className="w-4 h-4 text-[var(--th-text-muted)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={overviewSearch}
+                onChange={(e) => setOverviewSearch(e.target.value)}
+                placeholder="بحث في الكورسات والطلاب..."
+                className="w-full min-h-[40px] pr-9 pl-3.5 rounded-full bg-[var(--th-surface-variant)] border border-[var(--th-outline)] text-xs text-[var(--th-text)] placeholder:text-[var(--th-text-muted)] focus:outline-none focus:border-[var(--th-primary)]"
+              />
+            </div>
+
+            {/* زر إشعارات الطلبات */}
             <button
+              type="button"
+              onClick={() => setActiveTab('payments')}
+              className="relative w-10 h-10 rounded-full bg-[var(--th-surface-variant)] border border-[var(--th-outline)] hover:border-[var(--th-primary)] flex items-center justify-center text-[var(--th-text)] transition-colors shrink-0"
+              title="طلبات الاشتراك المعلقة"
+            >
+              <Bell className="w-4 h-4" />
+              {pendingPayments.length > 0 && (
+                <span className="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black font-mono flex items-center justify-center">
+                  {pendingPayments.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 setStudioCourseId(null);
                 setActiveTab('courses');
                 setShowNewCourseForm(true);
               }}
-              className="px-4 py-2.5 rounded-xl text-xs font-extrabold text-white flex items-center gap-2 shadow-md transition-transform active:scale-95"
-              style={{
-                background: `linear-gradient(135deg, var(--color-primary), var(--color-secondary))`,
-              }}
+              className="th-btn-primary text-xs px-4 min-h-[40px] py-2"
             >
-              <Plus className="w-4 h-4" />
-              <span>إنشاء كورس جديد</span>
+              <Plus className="w-4 h-4 shrink-0" />
+              <span>كورس جديد</span>
             </button>
 
             <button
-              onClick={() => {
-                setStudioCourseId(null);
-                setActiveTab('codes');
-              }}
-              className="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] flex items-center gap-2 transition-colors"
-            >
-              <KeyRound className="w-4 h-4 text-[var(--color-primary)]" />
-              <span>توليد كود طالب</span>
-            </button>
-
-            <button
+              type="button"
               onClick={logoutTeacher}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20 hover:bg-rose-500 hover:text-white flex items-center gap-1.5 transition-colors"
+              className="min-h-[40px] px-3.5 rounded-full text-xs font-bold bg-rose-500/10 text-rose-500 border border-rose-500/25 hover:bg-rose-500 hover:text-white flex items-center gap-1.5 transition-colors"
               title="قفل لوحة المدرس والخروج لواجهة الطلاب"
             >
-              <Lock className="w-3.5 h-3.5" />
-              <span>قفل لوحة الإدارة</span>
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">قفل اللوحة</span>
             </button>
           </div>
-        </div>
+        </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* القائمة الجانبية على الديسكتوب والأفقية على الموبايل */}
-          <aside className="lg:col-span-3 bg-[var(--bg-surface)] rounded-3xl p-3 border border-[var(--border-subtle)] lg:sticky lg:top-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* القائمة الجانبية الثابتة على الديسكتوب (250px تقريباً - Ref 1) */}
+          <aside className="lg:col-span-3 th-card p-2.5 sm:p-3 lg:sticky lg:top-20 min-w-0">
+            <div className="hidden lg:flex items-center gap-2.5 px-3 pb-3 mb-2 border-b border-[var(--th-outline)]">
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0"
+                style={{
+                  background: 'var(--th-gradient-brand)',
+                  color: 'var(--th-on-primary)',
+                }}
+              >
+                {siteConfig.teacher.shortName.charAt(0)}
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-[var(--th-text)] truncate">
+                  {siteConfig.teacher.shortName}
+                </div>
+                <div className="text-[10px] text-[var(--th-text-muted)] truncate">
+                  {siteConfig.teacher.subject}
+                </div>
+              </div>
+            </div>
+
             <nav className="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0 scrollbar-none">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    if (item.id !== 'courses') {
-                      setStudioCourseId(null);
-                    }
-                  }}
-                  className={`flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all whitespace-nowrap ${
-                    activeTab === item.id
-                      ? 'text-white shadow-sm'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]'
-                  }`}
-                  style={
-                    activeTab === item.id
-                      ? {
-                          background: `linear-gradient(135deg, var(--color-primary), var(--color-secondary))`,
+              {navItems.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      if (item.id !== 'courses') {
+                        setStudioCourseId(null);
+                      }
+                    }}
+                    className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs font-bold transition-all whitespace-nowrap shrink-0 lg:shrink ${
+                      isActive
+                        ? 'shadow-sm'
+                        : 'text-[var(--th-text-muted)] hover:text-[var(--th-text)] hover:bg-[var(--th-surface-variant)]'
+                    }`}
+                    style={{
+                      borderRadius: 'var(--th-radius-sm)',
+                      ...(isActive
+                        ? {
+                            background: 'var(--th-gradient-brand)',
+                            color: 'var(--th-on-primary)',
+                          }
+                        : {}),
+                    }}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </div>
+                    {item.badge !== undefined && (
+                      <span
+                        className="px-2 py-0.5 text-[10px] font-black rounded-full font-mono"
+                        style={
+                          isActive
+                            ? { backgroundColor: 'var(--th-on-primary)', color: 'var(--th-primary)' }
+                            : { backgroundColor: 'var(--th-primary-container)', color: 'var(--th-primary)' }
                         }
-                      : undefined
-                  }
-                >
-                  <div className="flex items-center gap-2.5">
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </div>
-                  {item.badge !== undefined && (
-                    <span
-                      className={`px-2 py-0.5 text-[10px] font-extrabold rounded-md font-mono ${
-                        activeTab === item.id
-                          ? 'bg-white text-slate-950'
-                          : 'bg-[var(--color-primary)]/15 text-[var(--color-primary)]'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              ))}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </nav>
           </aside>
 
           {/* مساحة العمل الرئيسية */}
-          <div className="lg:col-span-9 space-y-6">
+          <div className="lg:col-span-9 space-y-6 min-w-0">
             {/* =====================================================================
-                1. نظرة عامة (Overview) - بيانات حقيقية 100%
+                1. نظرة عامة (Overview - Ref 1) - بيانات حقيقية 100%
                ===================================================================== */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div
-                    onClick={() => setActiveTab('courses')}
-                    className="cursor-pointer bg-[var(--bg-surface)] p-5 rounded-3xl border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-colors"
-                  >
-                    <span className="text-xs text-[var(--text-muted)] block mb-1">
-                      إجمالي الكورسات
-                    </span>
-                    <div className="text-2xl font-black font-mono tabular-nums text-[var(--text-primary)]">
-                      {courses.length}
-                    </div>
-                    <span className="text-[11px] text-[var(--color-primary)] font-bold">
-                      {courses.length === 0 ? 'لا يوجد كورسات حتى الآن' : 'اضغط لإدارة الكورسات'}
-                    </span>
-                  </div>
-
-                  <div
+                {/* صف بطاقات الإحصائيات الـ 4 */}
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+                  <button
+                    type="button"
                     onClick={() => setActiveTab('students')}
-                    className="cursor-pointer bg-[var(--bg-surface)] p-5 rounded-3xl border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-colors"
+                    className="th-card p-4 sm:p-5 text-right space-y-3 hover:-translate-y-0.5 min-w-0"
                   >
-                    <span className="text-xs text-[var(--text-muted)] block mb-1">
-                      الطلاب المسجلون فعلياً
-                    </span>
-                    <div className="text-2xl font-black font-mono tabular-nums text-[var(--text-primary)]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] sm:text-xs font-bold text-[var(--th-text-muted)] truncate">
+                        الطلاب المسجلون
+                      </span>
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: 'var(--th-primary-container)',
+                          color: 'var(--th-primary)',
+                        }}
+                      >
+                        <Users className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[var(--th-text)]">
                       {students.length}
                     </div>
-                    <span className="text-[11px] text-emerald-500 font-bold">
+                    <span
+                      className="text-[11px] font-bold block truncate"
+                      style={{ color: 'var(--th-success)' }}
+                    >
                       {students.length === 0 ? 'لا يوجد طلاب حتى الآن' : 'طالب مفعل بالمنصة'}
                     </span>
-                  </div>
+                  </button>
 
-                  <div
-                    onClick={() => setActiveTab('codes')}
-                    className="cursor-pointer bg-[var(--bg-surface)] p-5 rounded-3xl border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-colors"
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('courses')}
+                    className="th-card p-4 sm:p-5 text-right space-y-3 hover:-translate-y-0.5 min-w-0"
                   >
-                    <span className="text-xs text-[var(--text-muted)] block mb-1">
-                      أكواد التفعيل المتاحة
-                    </span>
-                    <div
-                      className="text-2xl font-black font-mono tabular-nums"
-                      style={{ color: 'var(--color-primary)' }}
-                    >
-                      {unusedCodesCount}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] sm:text-xs font-bold text-[var(--th-text-muted)] truncate">
+                        إجمالي الكورسات
+                      </span>
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: 'var(--th-primary-container)',
+                          color: 'var(--th-secondary)',
+                        }}
+                      >
+                        <BookOpen className="w-4 h-4" />
+                      </div>
                     </div>
-                    <span className="text-[11px] text-[var(--text-muted)] font-bold">
-                      من إجمالي {activationCodes.length} كود
+                    <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[var(--th-text)]">
+                      {courses.length}
+                    </div>
+                    <span className="text-[11px] font-bold text-[var(--th-primary)] block truncate">
+                      {courses.filter((c) => c.published).length} منشور للطلاب
                     </span>
-                  </div>
+                  </button>
 
-                  <div
+                  <button
+                    type="button"
                     onClick={() => setActiveTab('payments')}
-                    className="cursor-pointer bg-[var(--bg-surface)] p-5 rounded-3xl border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-colors"
+                    className="th-card p-4 sm:p-5 text-right space-y-3 hover:-translate-y-0.5 min-w-0"
                   >
-                    <span className="text-xs text-[var(--text-muted)] block mb-1">
-                      طلبات اشتراك بانتظارك
-                    </span>
-                    <div className="text-2xl font-black font-mono tabular-nums text-amber-500">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] sm:text-xs font-bold text-[var(--th-text-muted)] truncate">
+                        طلبات قيد المراجعة
+                      </span>
+                      <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                        <CreditCard className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-amber-500">
                       {pendingPayments.length}
                     </div>
-                    <span className="text-[11px] text-[var(--text-muted)] font-bold">
-                      {pendingPayments.length === 0 ? 'لا يوجد طلبات معلقة' : 'تحتاج مراجعة وتوليد كود'}
+                    <span className="text-[11px] font-bold text-[var(--th-text-muted)] block truncate">
+                      {pendingPayments.length === 0 ? 'لا يوجد طلبات معلقة' : 'تحتاج مراجعة وتفعيل'}
                     </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('codes')}
+                    className="th-card p-4 sm:p-5 text-right space-y-3 hover:-translate-y-0.5 min-w-0"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] sm:text-xs font-bold text-[var(--th-text-muted)] truncate">
+                        الأكواد المتاحة
+                      </span>
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: 'var(--th-primary-container)',
+                          color: 'var(--th-primary)',
+                        }}
+                      >
+                        <KeyRound className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[var(--th-text)]">
+                      {unusedCodesCount}
+                    </div>
+                    <span className="text-[11px] font-bold text-[var(--th-text-muted)] block truncate">
+                      من إجمالي {activationCodes.length} كود
+                    </span>
+                  </button>
+                </div>
+
+                {/* صف الرسم البياني للنشاط + أحدث الطلاب (Ref 1) */}
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+                  <div className="xl:col-span-7 min-w-0">
+                    <ActivityAreaChart students={students} payments={payments} />
+                  </div>
+
+                  {/* بطاقة أحدث الطلاب */}
+                  <div className="xl:col-span-5 th-card p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-sm sm:text-base font-black text-[var(--th-text)]">
+                        أحدث الطلاب ({filteredOverviewStudents.length})
+                      </h2>
+                      {students.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('students')}
+                          className="text-xs font-extrabold text-[var(--th-primary)] hover:underline shrink-0"
+                        >
+                          عرض الكل
+                        </button>
+                      )}
+                    </div>
+
+                    {filteredOverviewStudents.length === 0 ? (
+                      <div className="flex-1 flex flex-col items-center justify-center text-center py-8 th-surface-variant px-4">
+                        <Users className="w-8 h-8 text-[var(--th-text-muted)] mb-2 opacity-60" />
+                        <p className="text-xs font-black text-[var(--th-text)]">
+                          {overviewSearch.trim() ? 'لا توجد نتائج مطابقة' : 'لا يوجد طلاب حتى الآن'}
+                        </p>
+                        <p className="text-[11px] text-[var(--th-text-muted)] mt-1">
+                          بمجرد تفعيل أي طالب لكود الاشتراك سيظهر اسمه هنا فوراً.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {filteredOverviewStudents.slice(0, 5).map((st) => (
+                          <div
+                            key={st.id}
+                            className="p-3 th-surface-variant flex items-center justify-between gap-3"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div
+                                className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black shrink-0"
+                                style={{
+                                  background: 'var(--th-gradient-brand)',
+                                  color: 'var(--th-on-primary)',
+                                }}
+                              >
+                                {st.name.trim().charAt(0) || 'ط'}
+                              </div>
+                              <div className="min-w-0">
+                                <span className="text-xs font-black text-[var(--th-text)] block truncate">
+                                  {st.name}
+                                </span>
+                                <span className="text-[10px] text-[var(--th-text-muted)] font-mono block truncate" dir="ltr">
+                                  {st.phone}
+                                </span>
+                              </div>
+                            </div>
+
+                            <span
+                              className="inline-flex items-center gap-1.5 text-[10px] font-black shrink-0 px-2.5 py-1 rounded-full"
+                              style={{
+                                backgroundColor: 'var(--th-primary-container)',
+                                color: 'var(--th-text)',
+                              }}
+                            >
+                              <span
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{ backgroundColor: 'var(--th-success)' }}
+                              />
+                              <span>{st.enrolledCourseIds.length} كورس</span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* قائمة الكورسات السريعة في النظرة العامة */}
-                <div className="bg-[var(--bg-surface)] rounded-3xl p-6 border border-[var(--border-subtle)]">
-                  <div className="flex items-center justify-between mb-4">
+                {/* قائمة الكورسات السريعة */}
+                <div className="th-card p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                        الكورسات الحالية في المنصة ({courses.length})
+                      <h2 className="text-sm sm:text-base font-black text-[var(--th-text)]">
+                        الكورسات الحالية في المنصة ({filteredOverviewCourses.length})
                       </h2>
-                      <p className="text-xs text-[var(--text-muted)]">
+                      <p className="text-[11px] text-[var(--th-text-muted)]">
                         اضغط على أي كورس لفتح استوديو إدارة الوحدات والدروس والامتحانات والتسعير
                       </p>
                     </div>
                     <button
+                      type="button"
                       onClick={() => {
                         setActiveTab('courses');
                         setShowNewCourseForm(true);
                       }}
-                      className="px-4 py-2 rounded-xl text-xs font-extrabold text-white flex items-center gap-1.5"
-                      style={{ backgroundColor: 'var(--color-primary)' }}
+                      className="th-btn-secondary text-xs px-4 min-h-[38px]"
                     >
                       <Plus className="w-4 h-4" />
-                      <span>إنشاء كورس جديد</span>
+                      <span>كورس جديد</span>
                     </button>
                   </div>
 
-                  {courses.length === 0 ? (
-                    <div className="text-center py-12 bg-[var(--bg-canvas)] rounded-2xl border border-dashed border-[var(--border-subtle)] p-6">
-                      <BookOpen className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-2.5 opacity-60" />
-                      <h3 className="text-sm font-extrabold text-[var(--text-primary)]">
-                        لا يوجد كورسات حتى الآن
+                  {filteredOverviewCourses.length === 0 ? (
+                    <div className="text-center py-10 th-surface-variant p-6 space-y-2.5">
+                      <BookOpen className="w-9 h-9 text-[var(--th-text-muted)] mx-auto opacity-60" />
+                      <h3 className="text-sm font-black text-[var(--th-text)]">
+                        {overviewSearch.trim() ? 'لا توجد كورسات مطابقة لبحثك' : 'لا يوجد كورسات حتى الآن'}
                       </h3>
-                      <p className="text-xs text-[var(--text-muted)] mt-1 mb-4">
-                        ابدأ بإنشاء أول كورس دراسي، ثم أضف الوحدات والفيديوهات والامتحانات وحدد سعره أو اجعله مجانياً.
-                      </p>
-                      <button
-                        onClick={() => {
-                          setActiveTab('courses');
-                          setShowNewCourseForm(true);
-                        }}
-                        className="px-5 py-2.5 rounded-xl text-xs font-extrabold text-white inline-flex items-center gap-2"
-                        style={{
-                          background: `linear-gradient(135deg, var(--color-primary), var(--color-secondary))`,
-                        }}
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>إنشاء أول كورس الآن</span>
-                      </button>
+                      {!overviewSearch.trim() && (
+                        <>
+                          <p className="text-xs text-[var(--th-text-muted)]">
+                            ابدأ بإنشاء أول كورس دراسي، ثم أضف الوحدات والفيديوهات والامتحانات.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveTab('courses');
+                              setShowNewCourseForm(true);
+                            }}
+                            className="th-btn-primary text-xs px-5 mt-1"
+                          >
+                            <Plus className="w-4 h-4" />
+                            <span>إنشاء أول كورس الآن</span>
+                          </button>
+                        </>
+                      )}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {courses.map((course) => {
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {filteredOverviewCourses.map((course) => {
                         const lessonsCount = course.modules.reduce(
                           (acc, m) => acc + m.lessons.length,
                           0
                         );
                         return (
-                          <div
+                          <button
                             key={course.id}
+                            type="button"
                             onClick={() => {
                               setActiveTab('courses');
                               openCourseStudio(course, 'curriculum');
                             }}
-                            className="cursor-pointer group p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-all flex items-center justify-between gap-4"
+                            className="text-right group p-3.5 th-surface-variant hover:border-[var(--th-primary)] transition-all flex items-center justify-between gap-3 min-w-0"
                           >
-                            <div className="flex items-center gap-3.5 min-w-0">
+                            <div className="flex items-center gap-3 min-w-0">
                               <img
                                 src={course.thumbnail}
                                 alt={course.title}
                                 referrerPolicy="no-referrer"
-                                className="w-16 h-12 rounded-xl object-cover shrink-0 border border-[var(--border-subtle)]"
+                                className="w-14 h-11 rounded-xl object-cover shrink-0 border border-[var(--th-outline)]"
                               />
                               <div className="min-w-0">
-                                <h3 className="text-sm font-extrabold text-[var(--text-primary)] group-hover:text-[var(--color-primary)] truncate">
+                                <h3 className="text-xs sm:text-sm font-black text-[var(--th-text)] group-hover:text-[var(--th-primary)] truncate">
                                   {course.title}
                                 </h3>
-                                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                                <p className="text-[11px] text-[var(--th-text-muted)] mt-0.5 truncate">
                                   {course.gradeLabel} · {course.modules.length} وحدات · {lessonsCount} درس ·{' '}
                                   {course.isFree
                                     ? 'مجاني'
@@ -1207,62 +1393,18 @@ export const TeacherDashboard: React.FC = () => {
                                 </p>
                               </div>
                             </div>
-                            <span className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[var(--color-primary)]/10 text-[var(--color-primary)] shrink-0">
-                              إدارة الكورس
+                            <span
+                              className="px-2.5 py-1 rounded-full text-[10px] font-black shrink-0"
+                              style={{
+                                backgroundColor: 'var(--th-primary-container)',
+                                color: 'var(--th-primary)',
+                              }}
+                            >
+                              إدارة
                             </span>
-                          </div>
+                          </button>
                         );
                       })}
-                    </div>
-                  )}
-                </div>
-
-                {/* أحدث الطلاب المسجلين */}
-                <div className="bg-[var(--bg-surface)] rounded-3xl p-6 border border-[var(--border-subtle)]">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                      الطلاب المسجلون بالمنصة ({students.length})
-                    </h2>
-                    {students.length > 0 && (
-                      <button
-                        onClick={() => setActiveTab('students')}
-                        className="text-xs font-bold text-[var(--color-primary)] hover:underline"
-                      >
-                        عرض سجل الطلاب الكامل
-                      </button>
-                    )}
-                  </div>
-
-                  {students.length === 0 ? (
-                    <div className="text-center py-8 bg-[var(--bg-canvas)] rounded-2xl border border-dashed border-[var(--border-subtle)]">
-                      <Users className="w-8 h-8 text-[var(--text-muted)] mx-auto mb-2 opacity-60" />
-                      <p className="text-xs font-bold text-[var(--text-primary)]">
-                        لا يوجد طلاب حتى الآن
-                      </p>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                        بمجرد تفعيل أي طالب لكود الاشتراك سيظهر اسمه ورقمه وتقدمه الدراسي هنا تلقائياً.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {students.slice(0, 5).map((st) => (
-                        <div
-                          key={st.id}
-                          className="p-3.5 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-between gap-4"
-                        >
-                          <div>
-                            <span className="text-xs font-extrabold text-[var(--text-primary)]">
-                              {st.name}
-                            </span>
-                            <span className="text-[11px] text-[var(--text-muted)] mr-2 font-mono">
-                              ({st.phone})
-                            </span>
-                          </div>
-                          <span className="text-xs font-bold text-[var(--color-primary)]">
-                            {st.enrolledCourseIds.length} كورسات مفعلة
-                          </span>
-                        </div>
-                      ))}
                     </div>
                   )}
                 </div>
@@ -1644,6 +1786,29 @@ export const TeacherDashboard: React.FC = () => {
                               </span>
                             </div>
                           )}
+
+                          {pay.statusHistory && pay.statusHistory.length > 0 && (
+                            <div className="pt-2 mt-2 border-t border-[var(--border-subtle)] space-y-1">
+                              <span className="text-[10px] font-bold text-[var(--text-muted)] block">
+                                سجل حالات الطلب:
+                              </span>
+                              <div className="flex flex-wrap gap-2">
+                                {pay.statusHistory.map((ev, i) => (
+                                  <span
+                                    key={i}
+                                    className="text-[10px] px-2 py-0.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
+                                  >
+                                    {ev.status === 'pending'
+                                      ? 'قيد المراجعة'
+                                      : ev.status === 'approved'
+                                      ? 'تم الاعتماد'
+                                      : 'مرفوض'}{' '}
+                                    · {new Date(ev.at).toLocaleDateString('ar-EG')}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1797,93 +1962,11 @@ export const TeacherDashboard: React.FC = () => {
             {/* =====================================================================
                 7. الإعلانات والتنبيهات
                ===================================================================== */}
-            {activeTab === 'announcements' && (
-              <div className="space-y-6">
-                <form
-                  onSubmit={handleAddAnnouncement}
-                  className="bg-[var(--bg-surface)] rounded-3xl p-6 sm:p-8 border border-[var(--border-subtle)] space-y-4"
-                >
-                  <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                    نشر تنبيه أو إعلان جديد للطلاب
-                  </h2>
+            {activeTab === 'announcements' && <GroupsAndAnnouncementsPanel />}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="sm:col-span-2">
-                      <input
-                        type="text"
-                        required
-                        value={annTitle}
-                        onChange={(e) => setAnnTitle(e.target.value)}
-                        placeholder="عنوان الإعلان..."
-                        className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]"
-                      />
-                    </div>
-                    <div>
-                      <select
-                        value={annPriority}
-                        onChange={(e) => setAnnPriority(e.target.value as 'normal' | 'urgent')}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]"
-                      >
-                        <option value="normal">إعلان عادي</option>
-                        <option value="urgent">تنبيه هام وعاجل</option>
-                      </select>
-                    </div>
-                  </div>
+            {activeTab === 'themes' && <ThemeStudio persistAsDefault={true} />}
 
-                  <textarea
-                    rows={3}
-                    required
-                    value={annContent}
-                    onChange={(e) => setAnnContent(e.target.value)}
-                    placeholder="تفاصيل الإعلان للطلاب..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]"
-                  />
-
-                  <button
-                    type="submit"
-                    className="px-6 py-2.5 rounded-xl text-white text-xs font-extrabold"
-                    style={{ backgroundColor: 'var(--color-primary)' }}
-                  >
-                    نشر الإعلان الآن
-                  </button>
-                </form>
-
-                <div className="space-y-3">
-                  {announcements.length === 0 ? (
-                    <div className="bg-[var(--bg-surface)] rounded-3xl p-8 text-center border border-[var(--border-subtle)]">
-                      <p className="text-xs text-[var(--text-muted)]">لا توجد إعلانات منشورة حتى الآن.</p>
-                    </div>
-                  ) : (
-                    announcements.map((ann) => (
-                      <div
-                        key={ann.id}
-                        className="bg-[var(--bg-surface)] p-5 rounded-3xl border border-[var(--border-subtle)] flex items-start justify-between gap-4"
-                      >
-                        <div>
-                          <span className="text-[11px] font-bold text-[var(--color-primary)]">
-                            {ann.createdAt}
-                          </span>
-                          <h3 className="text-sm font-extrabold text-[var(--text-primary)] mt-1">
-                            {ann.title}
-                          </h3>
-                          <p className="text-xs text-[var(--text-muted)] mt-1">{ann.content}</p>
-                        </div>
-                        <button
-                          onClick={() => {
-                            storage.deleteAnnouncement(ann.id);
-                            setAnnouncements(storage.getAnnouncements());
-                            showToast('تم حذف الإعلان', 'info');
-                          }}
-                          className="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
+            {activeTab === 'diagnostics' && <FeatureFlagsAndDiagnosticsPanel />}
 
             {/* =====================================================================
                 8. إعدادات الهوية والأمان و Cloudflare Pages / D1
@@ -2121,6 +2204,46 @@ export const TeacherDashboard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* شريط تنقل سفلي للموبايل داخل لوحة المدرس */}
+      <nav
+        aria-label="تنقل لوحة المدرس"
+        className="lg:hidden mobile-tablet-nav fixed bottom-0 inset-x-0 z-40 th-bottom-nav"
+      >
+        <div className="grid grid-cols-5 items-center h-16 px-1">
+          {[
+            { id: 'overview' as TeacherTab, label: 'الرئيسية', icon: LayoutDashboard },
+            { id: 'courses' as TeacherTab, label: 'الكورسات', icon: BookOpen },
+            { id: 'payments' as TeacherTab, label: 'الطلبات', icon: CreditCard },
+            { id: 'themes' as TeacherTab, label: 'الثيمات', icon: Palette },
+            { id: 'diagnostics' as TeacherTab, label: 'المزيد', icon: Settings },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(item.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="relative flex flex-col items-center justify-center gap-1 min-h-[48px] text-[10px] font-bold"
+                style={{ color: active ? 'var(--th-primary)' : 'var(--th-text-muted)' }}
+              >
+                {active && (
+                  <span
+                    className="absolute top-0 w-7 h-0.5 rounded-full"
+                    style={{ background: 'var(--th-gradient-brand)' }}
+                  />
+                )}
+                <Icon className="w-5 h-5" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 };

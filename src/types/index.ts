@@ -146,6 +146,13 @@ export interface ActivationCode {
   usedAt?: string;
 }
 
+export interface PaymentStatusEvent {
+  status: PaymentStatus;
+  at: string;
+  actor: 'student' | 'teacher' | 'system';
+  note?: string;
+}
+
 export interface PaymentRequest {
   id: string;
   orderNumber: string; // رقم الطلب الفريد للطالب مثل ORD-94821
@@ -166,6 +173,7 @@ export interface PaymentRequest {
   generatedCode?: string; // الكود الذي ولّده المدرس لهذا الطلب
   status: PaymentStatus;
   rejectReason?: string;
+  statusHistory?: PaymentStatusEvent[];
   submittedAt: string;
   reviewedAt?: string;
 }
@@ -176,6 +184,17 @@ export interface CourseEnrollmentRecord {
   sourceCode?: string;
 }
 
+export interface StudentGroup {
+  id: string;
+  name: string;
+  grade: string;
+  description?: string;
+  schedule?: string;
+  studentIds: string[];
+  courseIds: string[];
+  createdAt: string;
+}
+
 export interface Student {
   id: string;
   studentCode: string; // كود الطالب التعريفي الفريد مثل STU-482910
@@ -184,6 +203,7 @@ export interface Student {
   phone: string;
   parentPhone: string;
   grade: string;
+  groupIds?: string[];
   joinedAt: string;
   enrolledCourseIds: string[];
   courseEnrollments?: Record<string, CourseEnrollmentRecord>;
@@ -198,8 +218,19 @@ export interface Announcement {
   title: string;
   content: string;
   targetGrade: string;
+  targetCourseId?: string;
+  targetGroupId?: string;
   createdAt: string;
   priority: 'normal' | 'urgent';
+}
+
+export interface AuditEvent {
+  id: string;
+  action: string;
+  category: 'theme' | 'course' | 'payment' | 'code' | 'group' | 'announcement' | 'config' | 'backup' | 'auth';
+  summary: string;
+  actor: 'teacher' | 'student' | 'system';
+  createdAt: string;
 }
 
 export type ActiveView =

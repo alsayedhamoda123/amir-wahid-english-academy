@@ -8,9 +8,11 @@ import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
+import { MobileBottomNav } from './components/common/MobileBottomNav';
 import { Toast } from './components/common/Toast';
 import { PaymentModal } from './components/public/PaymentModal';
 import { TeacherLoginModal } from './components/common/TeacherLoginModal';
+import { ThemeQuickDrawer } from './components/theme/ThemeQuickDrawer';
 
 import { HomeView } from './components/public/HomeView';
 import { CourseCatalog } from './components/public/CourseCatalog';
@@ -29,7 +31,7 @@ const MainContent: React.FC = () => {
   const { activeView, isTeacherAuthenticated } = useApp();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[var(--th-bg)] text-[var(--th-text)] transition-colors duration-200 overflow-x-clip">
       {/* الشريط العلوي الدائم */}
       <Header />
 
@@ -49,8 +51,14 @@ const MainContent: React.FC = () => {
         {activeView === 'privacy' && <LegalView type="privacy" />}
       </main>
 
-      {/* الفوتر العام (يخفى فقط في مشغل الكورس السينمائي) */}
-      {activeView !== 'course-player' && <Footer />}
+      {/* الفوتر العام (يخفى فقط في مشغل الكورس السينمائي ولوحة المدرس) */}
+      {activeView !== 'course-player' && activeView !== 'teacher-dashboard' && <Footer />}
+
+      {/* شريط التنقل السفلي للموبايل والتابلت */}
+      <MobileBottomNav />
+
+      {/* نافذة اختيار سريع من 100 ثيم */}
+      <ThemeQuickDrawer />
 
       {/* بوابة تفعيل الكود وطلب الاشتراك للطالب */}
       <PaymentModal />

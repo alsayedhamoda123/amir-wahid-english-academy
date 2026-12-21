@@ -1,8 +1,8 @@
 /**
  * @file Header.tsx
- * الشريط العلوي الحديث بهوية المطورين:
- * - لا يحتوي نهائياً على أي زر للوحة المدرس (الدخول للوحة المدرس يتم حصراً من بوابة الإدارة السرية في أسفل الفوتر بكلمة المرور).
- * - يدعم تبديل الثيم الفوري (Light / Dark) وتفعيل كود الكورس للطالب.
+ * الشريط العلوي الموحد (Academy Landing Page + Ustaz Design System)
+ * - لا يحتوي نهائياً على زر للوحة المدرس (الدخول للوحة المدرس حصراً من بوابة الإدارة السرية في أسفل الفوتر).
+ * - يتضمن زر مكتبة الـ 100 ثيم + زر تبديل سريع فاتح/داكن + زر تفعيل كود الكورس.
  */
 
 import React, { useState } from 'react';
@@ -12,10 +12,11 @@ import {
   Terminal,
   Sun,
   Moon,
+  Palette,
   KeyRound,
   GraduationCap,
   Menu,
-  X
+  X,
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -24,6 +25,8 @@ export const Header: React.FC = () => {
     navigateTo,
     theme,
     toggleTheme,
+    openThemeDrawer,
+    featureFlags,
     currentStudent,
     openPaymentModal,
   } = useApp();
@@ -31,12 +34,13 @@ export const Header: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { id: 'home', label: 'الرئيسية' },
-    { id: 'courses', label: 'الكورسات' },
-    { id: 'student-dashboard', label: currentStudent ? 'كورساتي المشتركة' : 'متابعة التعلم' },
-    { id: 'about', label: 'عن البشمهندس' },
-    { id: 'faq', label: 'الأسئلة الشائعة' },
-  ];
+    { id: 'home', label: 'الرئيسية', show: true },
+    { id: 'courses', label: 'الكورسات', show: featureFlags.courses },
+    { id: 'student-dashboard', label: 'تقدمي', show: true },
+    { id: 'about', label: 'عن المدرس', show: true },
+    { id: 'faq', label: 'الأسئلة الشائعة', show: true },
+    { id: 'contact', label: 'تواصل معنا', show: true },
+  ].filter((item) => item.show);
 
   const handleNavClick = (id: string) => {
     navigateTo(id as any);
@@ -44,46 +48,48 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-[var(--bg-surface)]/90 border-b border-[var(--border-subtle)] transition-colors duration-200">
+    <header className="sticky top-0 z-40 w-full th-header-surface transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
+          {/* Zone 1: Brand Wordmark */}
           <button
+            type="button"
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2.5 text-right group focus:outline-none whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 text-right group focus:outline-none whitespace-nowrap shrink-0 min-h-[44px]"
           >
             <span
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md transition-transform group-hover:scale-105"
-              style={{
-                background: `linear-gradient(135deg, var(--color-primary), var(--color-secondary))`,
-              }}
+              className="w-9 h-9 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105 th-brand-bg shrink-0"
+              style={{ borderRadius: 'var(--th-radius-sm)' }}
             >
-              <Terminal className="w-5 h-5" />
+              <Terminal className="w-4 h-4 sm:w-5 sm:h-5" />
             </span>
-            <span className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
-              {siteConfig.teacher.name}
+            <span className="text-sm sm:text-base font-extrabold leading-[1.4] text-[var(--th-text)]">
+              {siteConfig.brand.shortName === 'HamoudaDev' ? siteConfig.teacher.name : siteConfig.brand.name}
             </span>
           </button>
 
-          {/* Zone 2: Concise Single-Line Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-[var(--text-muted)]">
+          {/* Zone 2: Concise Single-Line Nav Links (Desktop >= 1024px) */}
+          <nav className="hidden lg:flex items-center gap-3 xl:gap-5 text-xs xl:text-sm font-bold text-[var(--th-text-muted)]">
             {navLinks.map((link) => {
-              const isActive = activeView === link.id;
+              const isActive =
+                activeView === link.id ||
+                (link.id === 'courses' && activeView === 'course-details');
               return (
                 <button
                   key={link.id}
+                  type="button"
                   onClick={() => handleNavClick(link.id)}
-                  className={`py-1 transition-colors whitespace-nowrap shrink-0 relative ${
+                  className={`py-1.5 transition-colors whitespace-nowrap shrink-0 relative ${
                     isActive
-                      ? 'text-[var(--color-primary)] font-bold'
-                      : 'hover:text-[var(--text-primary)]'
+                      ? 'text-[var(--th-primary)] font-extrabold'
+                      : 'hover:text-[var(--th-text)]'
                   }`}
                 >
                   {link.label}
                   {isActive && (
                     <span
                       className="absolute bottom-0 right-0 left-0 h-0.5 rounded-full"
-                      style={{ backgroundColor: 'var(--color-primary)' }}
+                      style={{ background: 'var(--th-gradient-brand)' }}
                     />
                   )}
                 </button>
@@ -91,59 +97,74 @@ export const Header: React.FC = () => {
             })}
           </nav>
 
-          {/* Zone 3: Theme Toggle + Student Code Activation */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Zone 3: Theme Palette + Light/Dark Toggle + Student Action */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {featureFlags.themeSwitcher && (
+              <button
+                type="button"
+                onClick={openThemeDrawer}
+                aria-label="اختيار من 100 ثيم"
+                title="مكتبة الـ 100 ثيم"
+                className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] px-2.5 inline-flex items-center justify-center gap-1.5 border border-[var(--th-outline)] bg-[var(--th-surface)] text-[var(--th-text)] hover:border-[var(--th-primary)] transition-colors text-xs font-bold"
+                style={{ borderRadius: 'var(--th-radius-sm)' }}
+              >
+                <Palette className="w-4 h-4 text-[var(--th-primary)] shrink-0" />
+                <span className="hidden lg:inline whitespace-nowrap">الثيمات</span>
+              </button>
+            )}
+
             <button
+              type="button"
               onClick={toggleTheme}
               aria-label="تبديل المظهر الفاتح والداكن"
-              className="p-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--color-primary)] transition-colors"
-              title={theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'}
+              title={theme === 'dark' ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
+              className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] inline-flex items-center justify-center border border-[var(--th-outline)] bg-[var(--th-surface)] text-[var(--th-text)] hover:border-[var(--th-primary)] transition-colors"
+              style={{ borderRadius: 'var(--th-radius-sm)' }}
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-amber-400" />
               ) : (
-                <Moon className="w-4 h-4 text-slate-700" />
+                <Moon className="w-4 h-4 text-[var(--th-primary)]" />
               )}
             </button>
 
             {currentStudent ? (
               <div className="hidden sm:flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => handleNavClick('student-dashboard')}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--color-primary)] whitespace-nowrap"
+                  className="th-btn-outline text-xs px-3.5 min-h-[42px] whitespace-nowrap"
                 >
-                  <GraduationCap className="w-4 h-4 text-[var(--color-accent)]" />
+                  <GraduationCap className="w-4 h-4" style={{ color: 'var(--th-success)' }} />
                   <span>{currentStudent.name.split(' ')[0]}</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => openPaymentModal(null, 'code')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white rounded-xl shadow-md transition-transform active:scale-95 whitespace-nowrap"
-                  style={{
-                    background: `linear-gradient(135deg, var(--color-primary), var(--color-secondary))`,
-                  }}
+                  className="th-btn-primary text-xs px-4 min-h-[42px] whitespace-nowrap"
                 >
                   <KeyRound className="w-3.5 h-3.5" />
-                  <span>تفعيل كود جديد</span>
+                  <span>تفعيل كود</span>
                 </button>
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => openPaymentModal(null, 'code')}
-                className="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white rounded-xl shadow-md transition-transform active:scale-95 whitespace-nowrap shrink-0"
-                style={{
-                  background: `linear-gradient(135deg, var(--color-primary), var(--color-secondary))`,
-                }}
+                className="hidden sm:inline-flex th-btn-primary text-xs px-3.5 xl:px-4 min-h-[42px] whitespace-nowrap shrink-0"
               >
-                <KeyRound className="w-4 h-4" />
-                <span>تفعيل كود الكورس</span>
+                <KeyRound className="w-4 h-4 shrink-0" />
+                <span>تفعيل كود</span>
               </button>
             )}
 
-            {/* Mobile Hamburger Button */}
+            {/* Mobile Hamburger Button (for secondary links) */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl border border-[var(--border-subtle)] text-[var(--text-primary)]"
               aria-label="القائمة"
+              className="lg:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center border border-[var(--th-outline)] bg-[var(--th-surface)] text-[var(--th-text)]"
+              style={{ borderRadius: 'var(--th-radius-sm)' }}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -151,47 +172,55 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Slide-Down Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 pt-3 pb-5 space-y-2">
-          {navLinks.map((link) => (
-            <button
-              key={link.id}
-              onClick={() => handleNavClick(link.id)}
-              className={`block w-full text-right px-3.5 py-2.5 text-sm rounded-xl font-bold transition-colors ${
-                activeView === link.id
-                  ? 'bg-blue-500/10 text-[var(--color-primary)]'
-                  : 'text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
-              }`}
-            >
-              {link.label}
-            </button>
-          ))}
+        <div className="lg:hidden bg-[var(--th-surface)] border-t border-[var(--th-outline)] px-4 pt-3 pb-4 space-y-1.5 shadow-xl">
+          {navLinks.map((link) => {
+            const isActive =
+              activeView === link.id ||
+              (link.id === 'courses' && activeView === 'course-details');
+            return (
+              <button
+                key={link.id}
+                type="button"
+                onClick={() => handleNavClick(link.id)}
+                className={`flex items-center justify-between w-full text-right px-4 min-h-[44px] text-sm font-bold transition-colors ${
+                  isActive
+                    ? 'th-chip-active'
+                    : 'text-[var(--th-text)] hover:bg-[var(--th-surface-variant)]'
+                }`}
+                style={{ borderRadius: 'var(--th-radius-sm)' }}
+              >
+                <span>{link.label}</span>
+              </button>
+            );
+          })}
 
-          <div className="pt-3 border-t border-[var(--border-subtle)] grid grid-cols-2 gap-2">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                handleNavClick('student-dashboard');
-              }}
-              className="py-2.5 px-3 rounded-xl text-xs font-bold border border-[var(--border-subtle)] text-[var(--text-primary)] flex items-center justify-center gap-1.5"
-            >
-              <GraduationCap className="w-4 h-4 text-[var(--color-accent)]" />
-              <span>{currentStudent ? currentStudent.name.split(' ')[0] : 'متابعة التعلم'}</span>
-            </button>
+          <div className="pt-3 mt-2 border-t border-[var(--th-outline)] grid grid-cols-2 gap-2">
+            {featureFlags.themeSwitcher && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openThemeDrawer();
+                }}
+                className="th-btn-outline text-xs px-3"
+              >
+                <Palette className="w-4 h-4 text-[var(--th-primary)]" />
+                <span>100 ثيم</span>
+              </button>
+            )}
 
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 openPaymentModal(null, 'code');
               }}
-              className="py-2.5 px-3 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5"
-              style={{
-                background: `linear-gradient(135deg, var(--color-primary), var(--color-secondary))`,
-              }}
+              className="th-btn-primary text-xs px-3"
             >
               <KeyRound className="w-4 h-4" />
-              <span>تفعيل كود الكورس</span>
+              <span>تفعيل كود</span>
             </button>
           </div>
         </div>

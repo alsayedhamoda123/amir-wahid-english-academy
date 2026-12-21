@@ -4,7 +4,27 @@
  * كل البيانات (الاسم، الألوان، الرقم، الصور، النصوص، وإعدادات الأمان) تُقرأ من هذا الملف حصراً.
  */
 
+import type { ThemeOverrides } from '../lib/themeEngine';
+
+export interface FeatureFlags {
+  courses: boolean;
+  exams: boolean;
+  groups: boolean;
+  announcements: boolean;
+  manualPayments: boolean;
+  codingLab: boolean;
+  certificates: boolean;
+  themeSwitcher: boolean;
+  analytics: boolean;
+}
+
 export interface SiteConfig {
+  operationMode: 'offline' | 'hybrid' | 'hosted';
+  theme: {
+    activeThemeId: string;
+    customOverrides?: ThemeOverrides;
+  };
+  featureFlags: FeatureFlags;
   teacher: {
     name: string;
     shortName: string;
@@ -142,7 +162,24 @@ export interface SiteConfig {
   };
 }
 
+export const defaultFeatureFlags: FeatureFlags = {
+  courses: true,
+  exams: true,
+  groups: true,
+  announcements: true,
+  manualPayments: true,
+  codingLab: true,
+  certificates: true,
+  themeSwitcher: true,
+  analytics: true,
+};
+
 export const defaultSiteConfig: SiteConfig = {
+  operationMode: 'offline',
+  theme: {
+    activeThemeId: 'midnight-indigo',
+  },
+  featureFlags: { ...defaultFeatureFlags },
   teacher: {
     name: "البشمهندس السيد حموده",
     shortName: "السيد حموده",
@@ -386,6 +423,12 @@ function loadInitialConfig(): SiteConfig {
       return {
         ...defaultSiteConfig,
         ...parsed,
+        operationMode: parsed.operationMode || defaultSiteConfig.operationMode,
+        theme: {
+          activeThemeId: parsed.theme?.activeThemeId || defaultSiteConfig.theme.activeThemeId,
+          customOverrides: parsed.theme?.customOverrides || undefined,
+        },
+        featureFlags: { ...defaultFeatureFlags, ...(parsed.featureFlags || {}) },
         teacher: { ...defaultSiteConfig.teacher, ...(parsed.teacher || {}) },
         security: {
           teacherPasscodeHash:

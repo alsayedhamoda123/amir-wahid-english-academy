@@ -5,9 +5,28 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { UserRole, ActiveView, Course, Student, PaymentRequest, Quiz, ActivationCode } from '../types';
+import {
+  UserRole,
+  ActiveView,
+  Course,
+  Student,
+  PaymentRequest,
+  Quiz,
+  ActivationCode,
+  StudentGroup,
+  Announcement,
+} from '../types';
 import { storage } from '../services/storage';
-import { siteConfig, updateSiteConfig } from '../config/site';
+import { siteConfig, updateSiteConfig, FeatureFlags } from '../config/site';
+import {
+  ThemePack,
+  ThemeOverrides,
+  THEMES_100,
+  DEFAULT_THEME_ID,
+  DEFAULT_LIGHT_THEME_ID,
+  getThemeById,
+  applyThemeToDocument,
+} from '../lib/themeEngine';
 import {
   hashSecretWithSalt,
   teacherLoginLimiter,
@@ -32,6 +51,23 @@ interface AppContextType {
   setActiveQuizId: (id: string | null) => void;
   theme: 'light' | 'dark';
   toggleTheme: () => void;
+  activeThemeId: string;
+  activeTheme: ThemePack;
+  themeOverrides: ThemeOverrides | undefined;
+  customThemes: ThemePack[];
+  allThemes: ThemePack[];
+  selectTheme: (themeId: string, persistAsDefault?: boolean) => void;
+  updateThemeOverrides: (overrides: ThemeOverrides | undefined, persistAsDefault?: boolean) => void;
+  resetThemeOverrides: () => void;
+  addCustomTheme: (theme: ThemePack, applyNow?: boolean) => void;
+  themeDrawerOpen: boolean;
+  openThemeDrawer: () => void;
+  closeThemeDrawer: () => void;
+  featureFlags: FeatureFlags;
+  groups: StudentGroup[];
+  refreshGroups: () => void;
+  announcements: Announcement[];
+  refreshAnnouncements: () => void;
   currentStudent: Student | null;
   updateCurrentStudent: (student: Student) => void;
   logoutStudent: () => void;
@@ -71,6 +107,9 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const THEME_STORAGE_KEY = 'educode_theme_v2';
+const ACTIVE_THEME_ID_KEY = 'educode_active_theme_id_v1';
+const LAST_DARK_THEME_KEY = 'educode_last_dark_theme_v1';
+const LAST_LIGHT_THEME_KEY = 'educode_last_light_theme_v1';
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [role, setRoleState] = useState<UserRole>('guest');
@@ -80,16 +119,27 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [activeQuizId, setActiveQuizId] = useState<string | null>(null);
   const [configVersion, setConfigVersion] = useState(0);
 
-  // استرجاع الثيم المحفوظ بدون وميض (الافتراضي: dark كما يناسب هوية البرمجة)
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+  // الثيم النشط من مكتبة 100 ثيم + الثيمات المخصصة المستوردة
+  const [customThemes, setCustomThemes] = useState<ThemePack[]>(() => storage.getCustomThemes());
+  const allThemes = [...customThemes, ...THEMES_100];
+
+  const [activeThemeId, setActiveThemeId] = useState<string>(() => {
     try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === 'light' || saved === 'dark') return saved;
+      const savedId = localStorage.getItem(ACTIVE_THEME_ID_KEY);
+      if (savedId) return savedId;
     } catch {
       // ignore
     }
-    return 'dark';
+    return siteConfig.theme?.activeThemeId || DEFAULT_THEME_ID;
   });
+
+  const [themeOverrides, setThemeOverrides] = useState<ThemeOverrides | undefined>(
+    () => siteConfig.theme?.customOverrides
+  );
+  const [themeDrawerOpen, setThemeDrawerOpen] = useState(false);
+
+  const activeTheme = getThemeById(activeThemeId, customThemes);
+  const theme: 'light' | 'dark' = activeTheme.mode;
 
   // حالة مصادقة المدرس تُحفظ في الذاكرة فقط لمنع التلاعب عبر sessionStorage/localStorage
   const [isTeacherAuthenticated, setIsTeacherAuthenticated] = useState<boolean>(false);
@@ -102,6 +152,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [courses, setCourses] = useState<Course[]>([]);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
+  const [groups, setGroups] = useState<StudentGroup[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [payments, setPayments] = useState<PaymentRequest[]>([]);
   const [activationCodes, setActivationCodes] = useState<ActivationCode[]>([]);
   const [currentStudent, setCurrentStudent] = useState<Student | null>(null);
@@ -124,6 +176,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const refreshQuizzes = useCallback(() => {
     setQuizzes(storage.getQuizzes());
+  }, []);
+
+  const refreshGroups = useCallback(() => {
+    setGroups(storage.getGroups());
+  }, []);
+
+  const refreshAnnouncements = useCallback(() => {
+    setAnnouncements(storage.getAnnouncements());
   }, []);
 
   const refreshStudents = useCallback(() => {
@@ -150,46 +210,45 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const refreshConfig = useCallback(() => {
     setConfigVersion((v) => v + 1);
+    setThemeOverrides(siteConfig.theme?.customOverrides);
   }, []);
 
-  // تطبيق الثيم ومتغيرات CSS من siteConfig مباشرة
+  // تطبيق الثيم النشط (Ustaz Tokens + Legacy Vars + Dynamic Google Font)
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    applyThemeToDocument(activeTheme, themeOverrides);
 
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      localStorage.setItem(THEME_STORAGE_KEY, activeTheme.mode);
+      localStorage.setItem(ACTIVE_THEME_ID_KEY, activeTheme.id);
+      if (activeTheme.mode === 'dark') {
+        localStorage.setItem(LAST_DARK_THEME_KEY, activeTheme.id);
+      } else {
+        localStorage.setItem(LAST_LIGHT_THEME_KEY, activeTheme.id);
+      }
     } catch {
       // ignore
     }
 
-    const palette = theme === 'dark' ? siteConfig.colors.dark : siteConfig.colors.light;
-    root.style.setProperty('--color-primary', palette.primary);
-    root.style.setProperty('--color-primary-hover', palette.primaryHover);
-    root.style.setProperty('--color-secondary', palette.secondary);
-    root.style.setProperty('--color-accent', palette.accent);
-    root.style.setProperty('--bg-canvas', palette.background);
-    root.style.setProperty('--bg-surface', palette.surface);
-    root.style.setProperty('--bg-surface-hover', palette.surfaceHover);
-    root.style.setProperty('--border-subtle', palette.border);
-    root.style.setProperty('--text-primary', palette.text);
-    root.style.setProperty('--text-muted', palette.textMuted);
-
-    // تحديث عنوان الصفحة ديناميكياً من siteConfig
     document.title = `منصة ${siteConfig.teacher.name} – ${siteConfig.teacher.title}`;
-  }, [theme, configVersion]);
+  }, [activeTheme, themeOverrides, configVersion]);
 
   useEffect(() => {
     refreshCourses();
     refreshQuizzes();
     refreshStudents();
+    refreshGroups();
+    refreshAnnouncements();
     refreshPayments();
     refreshActivationCodes();
-  }, [refreshCourses, refreshQuizzes, refreshStudents, refreshPayments, refreshActivationCodes]);
+  }, [
+    refreshCourses,
+    refreshQuizzes,
+    refreshStudents,
+    refreshGroups,
+    refreshAnnouncements,
+    refreshPayments,
+    refreshActivationCodes,
+  ]);
 
   // اختصار لوحة المفاتيح السري للمدرس (Ctrl + Shift + A) أو الرابط (#admin)
   useEffect(() => {
@@ -226,9 +285,103 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     };
   }, [isTeacherAuthenticated]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  };
+  const selectTheme = useCallback(
+    (themeId: string, persistAsDefault = false) => {
+      const target = getThemeById(themeId, customThemes);
+      setActiveThemeId(target.id);
+      if (persistAsDefault) {
+        updateSiteConfig({
+          theme: {
+            ...siteConfig.theme,
+            activeThemeId: target.id,
+          },
+        });
+        storage.logAuditEvent('تغيير الثيم الافتراضي', 'theme', `تم تطبيق ثيم ${target.name} (${target.mode})`, 'teacher');
+        setConfigVersion((v) => v + 1);
+      }
+    },
+    [customThemes]
+  );
+
+  const updateThemeOverrides = useCallback(
+    (overrides: ThemeOverrides | undefined, persistAsDefault = false) => {
+      setThemeOverrides(overrides);
+      if (persistAsDefault) {
+        updateSiteConfig({
+          theme: {
+            ...siteConfig.theme,
+            activeThemeId,
+            customOverrides: overrides,
+          },
+        });
+        storage.logAuditEvent('تخصيص متغيرات الثيم', 'theme', 'تم تحديث الألوان/الحواف المخصصة للثيم', 'teacher');
+        setConfigVersion((v) => v + 1);
+      }
+    },
+    [activeThemeId]
+  );
+
+  const resetThemeOverrides = useCallback(() => {
+    setThemeOverrides(undefined);
+    updateSiteConfig({
+      theme: {
+        activeThemeId,
+        customOverrides: undefined,
+      },
+    });
+    setConfigVersion((v) => v + 1);
+  }, [activeThemeId]);
+
+  const addCustomTheme = useCallback(
+    (newTheme: ThemePack, applyNow = true) => {
+      storage.saveCustomTheme(newTheme);
+      setCustomThemes(storage.getCustomThemes());
+      if (applyNow) {
+        setActiveThemeId(newTheme.id);
+        setThemeOverrides(undefined);
+        updateSiteConfig({
+          theme: {
+            activeThemeId: newTheme.id,
+            customOverrides: undefined,
+          },
+        });
+        storage.logAuditEvent('استيراد ثيم مخصص', 'theme', `تم استيراد وتطبيق ثيم ${newTheme.name}`, 'teacher');
+        setConfigVersion((v) => v + 1);
+      }
+    },
+    []
+  );
+
+  const toggleTheme = useCallback(() => {
+    if (activeTheme.mode === 'dark') {
+      let nextLight = DEFAULT_LIGHT_THEME_ID;
+      try {
+        const saved = localStorage.getItem(LAST_LIGHT_THEME_KEY);
+        if (saved && getThemeById(saved, customThemes).mode === 'light') {
+          nextLight = saved;
+        }
+      } catch {
+        // ignore
+      }
+      setActiveThemeId(nextLight);
+      setThemeOverrides(undefined);
+    } else {
+      let nextDark = DEFAULT_THEME_ID;
+      try {
+        const saved = localStorage.getItem(LAST_DARK_THEME_KEY);
+        if (saved && getThemeById(saved, customThemes).mode === 'dark') {
+          nextDark = saved;
+        }
+      } catch {
+        // ignore
+      }
+      setActiveThemeId(nextDark);
+      setThemeOverrides(undefined);
+    }
+  }, [activeTheme.mode, customThemes]);
+
+  const openThemeDrawer = useCallback(() => setThemeDrawerOpen(true), []);
+  const closeThemeDrawer = useCallback(() => setThemeDrawerOpen(false), []);
 
   const openTeacherLoginModal = () => {
     if (isTeacherAuthenticated) {
@@ -418,6 +571,23 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setActiveQuizId,
         theme,
         toggleTheme,
+        activeThemeId,
+        activeTheme,
+        themeOverrides,
+        customThemes,
+        allThemes,
+        selectTheme,
+        updateThemeOverrides,
+        resetThemeOverrides,
+        addCustomTheme,
+        themeDrawerOpen,
+        openThemeDrawer,
+        closeThemeDrawer,
+        featureFlags: siteConfig.featureFlags,
+        groups,
+        refreshGroups,
+        announcements,
+        refreshAnnouncements,
         currentStudent,
         updateCurrentStudent,
         logoutStudent,

@@ -12,9 +12,12 @@ import {
   QuizSubmission,
   Announcement,
   ActivationCode,
+  StudentGroup,
+  AuditEvent,
 } from '../types';
-import { siteConfig } from '../config/site';
+import { siteConfig, updateSiteConfig } from '../config/site';
 import { parseVideoUrl } from '../lib/studyall/videoUtils';
+import type { ThemePack } from '../lib/themeEngine';
 import {
   codeRedeemLimiter,
   isValidPhoneNumber,
@@ -31,7 +34,12 @@ const STORAGE_KEYS = {
   ANNOUNCEMENTS: 'hamouda_announcements_v4',
   ACTIVATION_CODES: 'hamouda_codes_v4',
   ACTIVE_STUDENT_ID: 'hamouda_active_student_id_v4',
+  GROUPS: 'hamouda_groups_v1',
+  AUDIT_LOG: 'hamouda_audit_log_v1',
+  CUSTOM_THEMES: 'hamouda_custom_themes_v1',
 };
+
+export const STORAGE_SCHEMA_VERSION = 4;
 
 /**
  * تحويل روابط يوتيوب العادية أو المختصرة تلقائياً إلى روابط Embed صالحة للتشغيل داخل المشغل
@@ -480,8 +488,22 @@ class StorageService {
 
   savePaymentRequest(payment: PaymentRequest): void {
     const payments = this.getPaymentRequests();
-    payments.unshift(payment);
+    const withHistory: PaymentRequest = {
+      ...payment,
+      statusHistory: payment.statusHistory?.length
+        ? payment.statusHistory
+        : [
+            {
+              status: payment.status,
+              at: payment.submittedAt || new Date().toISOString(),
+              actor: 'student',
+              note: 'تم إنشاء طلب الاشتراك وإرساله للمراجعة',
+            },
+          ],
+    };
+    payments.unshift(withHistory);
     this.set(STORAGE_KEYS.PAYMENTS, payments);
+    this.logAuditEvent('إنشاء طلب اشتراك', 'payment', `طلب ${payment.orderNumber} لكورس ${payment.courseTitle}`, 'student');
   }
 
   hasPendingPaymentFor(phone: string, courseId: string): boolean {
@@ -511,7 +533,17 @@ class StorageService {
     req.generatedCode = generated.code;
     req.status = 'approved';
     req.reviewedAt = new Date().toISOString();
+    req.statusHistory = [
+      ...(req.statusHistory || [{ status: 'pending', at: req.submittedAt, actor: 'student', note: 'تم إرسال الطلب' }]),
+      {
+        status: 'approved',
+        at: req.reviewedAt,
+        actor: 'teacher',
+        note: `تم توليد كود تفعيل (${generated.code}) وتأكيد الطلب`,
+      },
+    ];
     this.set(STORAGE_KEYS.PAYMENTS, payments);
+    this.logAuditEvent('تأكيد دفع وتوليد كود', 'payment', `طلب ${req.orderNumber} ← كود ${generated.code}`, 'teacher');
 
     // زيادة عداد استخدام الكوبون تتم فقط عند موافقة المدرس الفعلية لمنع استنفاده بطلبات وهمية
     if (!alreadyApproved && req.couponCode) {
@@ -526,8 +558,9 @@ class StorageService {
     const req = payments.find((p) => p.id === paymentId);
     if (req) {
       const alreadyApproved = req.status === 'approved';
+      const now = new Date().toISOString();
       req.status = 'approved';
-      req.reviewedAt = new Date().toISOString();
+      req.reviewedAt = now;
       if (!req.generatedCode) {
         const gen = this.generateActivationCodes({
           courseId: req.courseId,
@@ -538,7 +571,17 @@ class StorageService {
         })[0];
         req.generatedCode = gen.code;
       }
+      req.statusHistory = [
+        ...(req.statusHistory || [{ status: 'pending', at: req.submittedAt, actor: 'student', note: 'تم إرسال الطلب' }]),
+        {
+          status: 'approved',
+          at: now,
+          actor: 'teacher',
+          note: `تم اعتماد الدفع وتفعيل كورس ${req.courseTitle}`,
+        },
+      ];
       this.set(STORAGE_KEYS.PAYMENTS, payments);
+      this.logAuditEvent('اعتماد طلب دفع', 'payment', `تم اعتماد الطلب ${req.orderNumber} للطالب ${req.studentName}`, 'teacher');
 
       if (!alreadyApproved && req.couponCode) {
         studyAllStorage.incrementCouponUsage(req.couponCode);
@@ -581,10 +624,22 @@ class StorageService {
     const payments = this.getPaymentRequests();
     const req = payments.find((p) => p.id === paymentId);
     if (req) {
+      const now = new Date().toISOString();
+      const rejectNote = reason || 'بيانات العملية غير متطابقة أو لم يصل التحويل';
       req.status = 'rejected';
-      req.rejectReason = reason || 'بيانات العملية غير متطابقة أو لم يصل التحويل';
-      req.reviewedAt = new Date().toISOString();
+      req.rejectReason = rejectNote;
+      req.reviewedAt = now;
+      req.statusHistory = [
+        ...(req.statusHistory || [{ status: 'pending', at: req.submittedAt, actor: 'student', note: 'تم إرسال الطلب' }]),
+        {
+          status: 'rejected',
+          at: now,
+          actor: 'teacher',
+          note: `مرفوض: ${rejectNote}`,
+        },
+      ];
       this.set(STORAGE_KEYS.PAYMENTS, payments);
+      this.logAuditEvent('رفض طلب دفع', 'payment', `طلب ${req.orderNumber} — ${rejectNote}`, 'teacher');
     }
   }
 
@@ -597,6 +652,7 @@ class StorageService {
     const list = this.getAnnouncements();
     list.unshift(ann);
     this.set(STORAGE_KEYS.ANNOUNCEMENTS, list);
+    this.logAuditEvent('نشر إعلان', 'announcement', ann.title, 'teacher');
   }
 
   deleteAnnouncement(id: string): void {
@@ -604,23 +660,278 @@ class StorageService {
     this.set(STORAGE_KEYS.ANNOUNCEMENTS, list);
   }
 
-  // --- تصدير واستيراد قاعدة البيانات و Cloudflare D1 Schema ---
-  exportData(): string {
+  // --- المجموعات والفصول الدراسية ---
+  getGroups(): StudentGroup[] {
+    return this.get<StudentGroup[]>(STORAGE_KEYS.GROUPS, []);
+  }
+
+  saveGroup(group: StudentGroup): void {
+    const list = this.getGroups();
+    const idx = list.findIndex((g) => g.id === group.id);
+    if (idx >= 0) {
+      list[idx] = group;
+    } else {
+      list.unshift(group);
+    }
+    this.set(STORAGE_KEYS.GROUPS, list);
+    this.logAuditEvent('حفظ مجموعة دراسية', 'group', `${group.name} (${group.studentIds.length} طالب)`, 'teacher');
+  }
+
+  deleteGroup(id: string): void {
+    const list = this.getGroups().filter((g) => g.id !== id);
+    this.set(STORAGE_KEYS.GROUPS, list);
+    this.logAuditEvent('حذف مجموعة دراسية', 'group', `تم حذف المجموعة ${id}`, 'teacher');
+  }
+
+  // --- الثيمات المخصصة المستوردة ---
+  getCustomThemes(): ThemePack[] {
+    return this.get<ThemePack[]>(STORAGE_KEYS.CUSTOM_THEMES, []);
+  }
+
+  saveCustomTheme(theme: ThemePack): void {
+    const list = this.getCustomThemes().filter((t) => t.id !== theme.id);
+    list.unshift(theme);
+    this.set(STORAGE_KEYS.CUSTOM_THEMES, list.slice(0, 25));
+  }
+
+  // --- سجل العمليات (Audit Log) ---
+  getAuditLog(): AuditEvent[] {
+    return this.get<AuditEvent[]>(STORAGE_KEYS.AUDIT_LOG, []);
+  }
+
+  logAuditEvent(
+    action: string,
+    category: AuditEvent['category'],
+    summary: string,
+    actor: AuditEvent['actor'] = 'teacher'
+  ): void {
+    const list = this.getAuditLog();
+    const ev: AuditEvent = {
+      id: `aud-${Date.now()}-${secureRandomCode(4)}`,
+      action,
+      category,
+      summary,
+      actor,
+      createdAt: new Date().toISOString(),
+    };
+    this.set(STORAGE_KEYS.AUDIT_LOG, [ev, ...list].slice(0, 150));
+  }
+
+  clearAuditLog(): void {
+    this.set(STORAGE_KEYS.AUDIT_LOG, []);
+  }
+
+  // --- تصدير واستيراد إعدادات المنصة (Tenant Config بدون أسرار) ---
+  exportTenantConfigJson(): string {
+    const safeConfig = {
+      ...siteConfig,
+      security: {
+        codePrefix: siteConfig.security.codePrefix,
+        adminPortalLabel: siteConfig.security.adminPortalLabel,
+      },
+    };
     return JSON.stringify(
       {
+        schemaVersion: STORAGE_SCHEMA_VERSION,
+        type: 'tenant-config',
         exportedAt: new Date().toISOString(),
-        platform: siteConfig.brand.name,
-        teacher: siteConfig.teacher.name,
-        courses: this.getCourses(),
-        quizzes: this.getQuizzes(),
-        students: this.getStudents(),
-        payments: this.getPaymentRequests(),
-        activationCodes: this.getActivationCodes(),
-        announcements: this.getAnnouncements(),
+        config: safeConfig,
       },
       null,
       2
     );
+  }
+
+  previewTenantConfigImport(raw: string): {
+    valid: boolean;
+    error?: string;
+    diffs?: Array<{ key: string; before: string; after: string }>;
+    config?: Record<string, any>;
+  } {
+    try {
+      const parsed = JSON.parse(raw);
+      const cfg = parsed?.config || parsed;
+      if (!cfg || typeof cfg !== 'object' || (!cfg.teacher && !cfg.brand && !cfg.theme)) {
+        return { valid: false, error: 'الملف لا يحتوي على إعدادات منصة صالحة.' };
+      }
+      const diffs: Array<{ key: string; before: string; after: string }> = [];
+      if (cfg.teacher?.name && cfg.teacher.name !== siteConfig.teacher.name) {
+        diffs.push({ key: 'اسم المدرس', before: siteConfig.teacher.name, after: String(cfg.teacher.name) });
+      }
+      if (cfg.teacher?.subject && cfg.teacher.subject !== siteConfig.teacher.subject) {
+        diffs.push({ key: 'المادة', before: siteConfig.teacher.subject, after: String(cfg.teacher.subject) });
+      }
+      if (cfg.brand?.name && cfg.brand.name !== siteConfig.brand.name) {
+        diffs.push({ key: 'اسم الأكاديمية', before: siteConfig.brand.name, after: String(cfg.brand.name) });
+      }
+      if (cfg.theme?.activeThemeId && cfg.theme.activeThemeId !== siteConfig.theme.activeThemeId) {
+        diffs.push({ key: 'الثيم النشط', before: siteConfig.theme.activeThemeId, after: String(cfg.theme.activeThemeId) });
+      }
+      if (cfg.contact?.whatsapp && cfg.contact.whatsapp !== siteConfig.contact.whatsapp) {
+        diffs.push({ key: 'رقم الواتساب', before: siteConfig.contact.whatsapp, after: String(cfg.contact.whatsapp) });
+      }
+      return { valid: true, diffs, config: cfg };
+    } catch {
+      return { valid: false, error: 'تعذر قراءة ملف JSON.' };
+    }
+  }
+
+  applyTenantConfigImport(cfg: Record<string, any>): void {
+    // لا نسمح باستبدال hash كلمة مرور المدرس عبر استيراد الإعدادات
+    const safeSecurity = {
+      ...siteConfig.security,
+      codePrefix: typeof cfg.security?.codePrefix === 'string' ? cfg.security.codePrefix.slice(0, 6) : siteConfig.security.codePrefix,
+      adminPortalLabel:
+        typeof cfg.security?.adminPortalLabel === 'string'
+          ? cfg.security.adminPortalLabel.slice(0, 30)
+          : siteConfig.security.adminPortalLabel,
+    };
+    updateSiteConfig({
+      operationMode: cfg.operationMode || siteConfig.operationMode,
+      theme: cfg.theme ? { ...siteConfig.theme, ...cfg.theme } : siteConfig.theme,
+      featureFlags: cfg.featureFlags ? { ...siteConfig.featureFlags, ...cfg.featureFlags } : siteConfig.featureFlags,
+      teacher: cfg.teacher ? { ...siteConfig.teacher, ...cfg.teacher } : siteConfig.teacher,
+      brand: cfg.brand ? { ...siteConfig.brand, ...cfg.brand } : siteConfig.brand,
+      payments: cfg.payments ? { ...siteConfig.payments, ...cfg.payments } : siteConfig.payments,
+      contact: cfg.contact ? { ...siteConfig.contact, ...cfg.contact } : siteConfig.contact,
+      security: safeSecurity,
+    });
+    this.logAuditEvent('استيراد إعدادات المنصة', 'config', 'تم تطبيق ملف إعدادات هوية وميزات جديد', 'teacher');
+  }
+
+  // --- النسخ الاحتياطي الكامل والاستعادة الآمنة (بدون أسرار) ---
+  exportData(): string {
+    const payload = {
+      schemaVersion: STORAGE_SCHEMA_VERSION,
+      type: 'full-backup',
+      exportedAt: new Date().toISOString(),
+      platform: siteConfig.brand.name,
+      teacher: siteConfig.teacher.name,
+      note: 'نسخة احتياطية بدون كلمة مرور الإدارة (teacherPasscodeHash مستثنى لأسباب أمنية).',
+      courses: this.getCourses(),
+      quizzes: this.getQuizzes(),
+      students: this.getStudents(),
+      groups: this.getGroups(),
+      payments: this.getPaymentRequests(),
+      activationCodes: this.getActivationCodes(),
+      announcements: this.getAnnouncements(),
+      customThemes: this.getCustomThemes(),
+      config: {
+        ...siteConfig,
+        security: {
+          codePrefix: siteConfig.security.codePrefix,
+          adminPortalLabel: siteConfig.security.adminPortalLabel,
+        },
+      },
+    };
+    this.logAuditEvent('تصدير نسخة احتياطية', 'backup', `تم تصدير ${payload.courses.length} كورس و ${payload.students.length} طالب`, 'teacher');
+    return JSON.stringify(payload, null, 2);
+  }
+
+  previewBackup(raw: string): {
+    valid: boolean;
+    error?: string;
+    summary?: {
+      exportedAt: string;
+      schemaVersion: number;
+      courses: number;
+      quizzes: number;
+      students: number;
+      groups: number;
+      payments: number;
+      codes: number;
+      announcements: number;
+    };
+    payload?: Record<string, any>;
+  } {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.courses)) {
+        return { valid: false, error: 'صيغة النسخة الاحتياطية غير صالحة أو مفقودة.' };
+      }
+      return {
+        valid: true,
+        payload: parsed,
+        summary: {
+          exportedAt: String(parsed.exportedAt || ''),
+          schemaVersion: Number(parsed.schemaVersion || 1),
+          courses: Array.isArray(parsed.courses) ? parsed.courses.length : 0,
+          quizzes: Array.isArray(parsed.quizzes) ? parsed.quizzes.length : 0,
+          students: Array.isArray(parsed.students) ? parsed.students.length : 0,
+          groups: Array.isArray(parsed.groups) ? parsed.groups.length : 0,
+          payments: Array.isArray(parsed.payments) ? parsed.payments.length : 0,
+          codes: Array.isArray(parsed.activationCodes) ? parsed.activationCodes.length : 0,
+          announcements: Array.isArray(parsed.announcements) ? parsed.announcements.length : 0,
+        },
+      };
+    } catch {
+      return { valid: false, error: 'تعذر تحليل ملف JSON للنسخة الاحتياطية.' };
+    }
+  }
+
+  restoreBackup(payload: Record<string, any>): void {
+    if (Array.isArray(payload.courses)) this.set(STORAGE_KEYS.COURSES, payload.courses);
+    if (Array.isArray(payload.quizzes)) this.set(STORAGE_KEYS.QUIZZES, payload.quizzes);
+    if (Array.isArray(payload.students)) this.set(STORAGE_KEYS.STUDENTS, payload.students);
+    if (Array.isArray(payload.groups)) this.set(STORAGE_KEYS.GROUPS, payload.groups);
+    if (Array.isArray(payload.payments)) this.set(STORAGE_KEYS.PAYMENTS, payload.payments);
+    if (Array.isArray(payload.activationCodes)) this.set(STORAGE_KEYS.ACTIVATION_CODES, payload.activationCodes);
+    if (Array.isArray(payload.announcements)) this.set(STORAGE_KEYS.ANNOUNCEMENTS, payload.announcements);
+    if (Array.isArray(payload.customThemes)) this.set(STORAGE_KEYS.CUSTOM_THEMES, payload.customThemes);
+    if (payload.config && typeof payload.config === 'object') {
+      this.applyTenantConfigImport(payload.config);
+    }
+    this.logAuditEvent('استعادة نسخة احتياطية', 'backup', `تم استعادة البيانات بنجاح (إصدار ${payload.schemaVersion || 1})`, 'teacher');
+  }
+
+  getStorageDiagnostics(): {
+    schemaVersion: number;
+    totalBytes: number;
+    keysCount: number;
+    quotaEstimateBytes: number;
+    records: {
+      courses: number;
+      quizzes: number;
+      students: number;
+      groups: number;
+      payments: number;
+      codes: number;
+      announcements: number;
+      auditEvents: number;
+      customThemes: number;
+    };
+  } {
+    let totalBytes = 0;
+    let keysCount = 0;
+    try {
+      keysCount = localStorage.length;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k) {
+          const v = localStorage.getItem(k) || '';
+          totalBytes += (k.length + v.length) * 2;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return {
+      schemaVersion: STORAGE_SCHEMA_VERSION,
+      totalBytes,
+      keysCount,
+      quotaEstimateBytes: 5 * 1024 * 1024,
+      records: {
+        courses: this.getCourses().length,
+        quizzes: this.getQuizzes().length,
+        students: this.getStudents().length,
+        groups: this.getGroups().length,
+        payments: this.getPaymentRequests().length,
+        codes: this.getActivationCodes().length,
+        announcements: this.getAnnouncements().length,
+        auditEvents: this.getAuditLog().length,
+        customThemes: this.getCustomThemes().length,
+      },
+    };
   }
 
   getCloudflareD1SchemaSql(): string {

@@ -1,7 +1,7 @@
 /**
  * @file Footer.tsx
- * فوتر المنصة المعتمد على siteConfig ومتغيرات الثيم (Dark/Light)
- * مع بوابة دخول المدرس المحمية بالرمز السري في الشريط السفلي (غير ظاهرة كزر عام للطلاب)
+ * فوتر المنصة الموحد باستخدام متغيرات Ustaz Design System
+ * مع بوابة دخول المدرس المحمية بالرمز السري في الشريط السفلي (غير ظاهرة في الهيدر العام).
  */
 
 import React from 'react';
@@ -15,66 +15,75 @@ import {
   ExternalLink,
   Shield,
   Lock,
-  KeyRound
+  KeyRound,
+  Palette,
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { navigateTo, openPaymentModal, openTeacherLoginModal } = useApp();
+  const {
+    navigateTo,
+    openPaymentModal,
+    openTeacherLoginModal,
+    openThemeDrawer,
+    activeTheme,
+    featureFlags,
+  } = useApp();
 
   return (
-    <footer className="bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] pt-14 pb-10 transition-colors text-right">
+    <footer className="bg-[var(--th-surface)] border-t border-[var(--th-outline)] pt-12 pb-24 lg:pb-10 transition-colors text-right">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
-          {/* العمود الأول: هوية البشمهندس */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 mb-10">
+          {/* العمود الأول: هوية الأكاديمية */}
           <div className="space-y-3.5">
             <div className="flex items-center gap-2.5">
               <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm"
-                style={{
-                  background: `linear-gradient(135deg, var(--color-primary), var(--color-secondary))`,
-                }}
+                className="w-9 h-9 th-brand-bg flex items-center justify-center shadow-sm shrink-0"
+                style={{ borderRadius: 'var(--th-radius-sm)' }}
               >
                 <Terminal className="w-5 h-5" />
               </div>
-              <span className="text-lg font-extrabold text-[var(--text-primary)]">
+              <span className="text-base sm:text-lg font-black text-[var(--th-text)]">
                 {siteConfig.teacher.name}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--th-text-muted)] leading-relaxed">
               {siteConfig.teacher.bio}
             </p>
-            <div className="pt-1 text-xs font-bold text-[var(--color-primary)] flex items-center gap-1.5">
-              <Shield className="w-4 h-4" />
+            <div className="pt-1 text-xs font-bold text-[var(--th-primary)] flex items-center gap-1.5">
+              <Shield className="w-4 h-4 shrink-0" />
               <span>{siteConfig.brand.footerNote}</span>
             </div>
           </div>
 
-          {/* العمود الثاني: روابط سريعة للطالب */}
+          {/* العمود الثاني: روابط سريعة */}
           <div>
-            <h3 className="text-sm font-extrabold text-[var(--text-primary)] mb-4">
-              روابط المنصة
-            </h3>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--text-muted)] font-medium">
+            <h3 className="text-sm font-black text-[var(--th-text)] mb-4">روابط المنصة</h3>
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--th-text-muted)] font-semibold">
               <li>
                 <button
+                  type="button"
                   onClick={() => navigateTo('home')}
-                  className="hover:text-[var(--color-primary)] transition-colors"
+                  className="hover:text-[var(--th-primary)] transition-colors"
                 >
                   الصفحة الرئيسية
                 </button>
               </li>
+              {featureFlags.courses && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('courses')}
+                    className="hover:text-[var(--th-primary)] transition-colors"
+                  >
+                    الكورسات المتاحة
+                  </button>
+                </li>
+              )}
               <li>
                 <button
-                  onClick={() => navigateTo('courses')}
-                  className="hover:text-[var(--color-primary)] transition-colors"
-                >
-                  الكورسات المتاحة
-                </button>
-              </li>
-              <li>
-                <button
+                  type="button"
                   onClick={() => openPaymentModal(null, 'code')}
-                  className="hover:text-[var(--color-primary)] transition-colors inline-flex items-center gap-1.5 font-bold text-[var(--color-primary)]"
+                  className="hover:opacity-85 transition-opacity inline-flex items-center gap-1.5 font-extrabold text-[var(--th-primary)]"
                 >
                   <KeyRound className="w-3.5 h-3.5" />
                   <span>تفعيل كود الكورس</span>
@@ -82,16 +91,18 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => navigateTo('student-dashboard')}
-                  className="hover:text-[var(--color-primary)] transition-colors"
+                  className="hover:text-[var(--th-primary)] transition-colors"
                 >
                   متابعة التعلم وكورساتي
                 </button>
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => navigateTo('faq')}
-                  className="hover:text-[var(--color-primary)] transition-colors"
+                  className="hover:text-[var(--th-primary)] transition-colors"
                 >
                   الأسئلة الشائعة
                 </button>
@@ -101,22 +112,22 @@ export const Footer: React.FC = () => {
 
           {/* العمود الثالث: التواصل والدعم */}
           <div>
-            <h3 className="text-sm font-extrabold text-[var(--text-primary)] mb-4">
+            <h3 className="text-sm font-black text-[var(--th-text)] mb-4">
               التواصل والدعم المباشر
             </h3>
-            <ul className="space-y-3 text-xs sm:text-sm text-[var(--text-muted)]">
+            <ul className="space-y-3 text-xs sm:text-sm text-[var(--th-text-muted)]">
               <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
-                <span className="font-mono font-bold text-[var(--text-primary)]" dir="ltr">
+                <Phone className="w-4 h-4 text-[var(--th-primary)] shrink-0" />
+                <span className="font-mono font-bold text-[var(--th-text)]" dir="ltr">
                   {siteConfig.contact.whatsapp}
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
-                <span>{siteConfig.contact.email}</span>
+                <Mail className="w-4 h-4 text-[var(--th-primary)] shrink-0" />
+                <span className="truncate">{siteConfig.contact.email}</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+                <Clock className="w-4 h-4 text-[var(--th-primary)] shrink-0" />
                 <span>{siteConfig.contact.supportHours}</span>
               </li>
               <li className="pt-1">
@@ -124,69 +135,91 @@ export const Footer: React.FC = () => {
                   href={siteConfig.contact.whatsappDirectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white text-xs font-bold shadow-sm transition-transform active:scale-95"
-                  style={{ backgroundColor: 'var(--color-accent)' }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-white text-xs font-extrabold shadow-sm transition-all hover:brightness-110 active:scale-95"
+                  style={{
+                    backgroundColor: '#15803D',
+                    color: '#FFFFFF',
+                    borderRadius: 'var(--th-radius-btn)',
+                  }}
                 >
-                  <span>تواصل واتساب مع {siteConfig.teacher.name}</span>
+                  <span>تواصل واتساب مباشر</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* العمود الرابع: وسائل الاشتراك */}
-          <div>
-            <h3 className="text-sm font-extrabold text-[var(--text-primary)] mb-4">
+          {/* العمود الرابع: وسائل الاشتراك + المظهر الحالي */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-black text-[var(--th-text)] mb-4">
               وسائل الاشتراك المعتمدة
             </h3>
-            <p className="text-xs text-[var(--text-muted)] mb-3 leading-relaxed">
-              تفعيل فوري للكورسات عبر المحافظ الإلكترونية وأكواد التفعيل المباشرة:
-            </p>
-            <div className="space-y-2 text-xs text-[var(--text-primary)] font-bold">
-              <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-between">
-                <span>فودافون كاش</span>
-                <span className="font-mono text-[var(--color-primary)]" dir="ltr">
+            <div className="space-y-2 text-xs font-bold">
+              <div className="th-surface-variant p-3 flex items-center justify-between">
+                <span className="text-[var(--th-text)]">فودافون كاش</span>
+                <span className="font-mono text-[var(--th-primary)]" dir="ltr">
                   {siteConfig.payments.vodafoneCash.number}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex items-center justify-between">
-                <span>InstaPay</span>
-                <span className="font-mono text-[var(--color-secondary)]" dir="ltr">
+              <div className="th-surface-variant p-3 flex items-center justify-between">
+                <span className="text-[var(--th-text)]">InstaPay</span>
+                <span className="font-mono text-[var(--th-secondary)]" dir="ltr">
                   {siteConfig.payments.instapay.identifier}
                 </span>
               </div>
             </div>
+
+            {featureFlags.themeSwitcher && (
+              <button
+                type="button"
+                onClick={openThemeDrawer}
+                className="w-full th-btn-outline text-xs justify-between px-3.5"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Palette className="w-4 h-4 text-[var(--th-primary)]" />
+                  <span>تغيير المظهر (100 ثيم)</span>
+                </span>
+                <span className="font-mono text-[10px] text-[var(--th-text-muted)]" dir="ltr">
+                  {activeTheme.name}
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
-        <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
-          <div>
-            جميع الحقوق محفوظة © {new Date().getFullYear()} {siteConfig.teacher.name} – {siteConfig.teacher.title}
+        <div className="pt-6 border-t border-[var(--th-outline)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--th-text-muted)]">
+          <div className="text-center sm:text-right">
+            جميع الحقوق محفوظة © {new Date().getFullYear()} {siteConfig.teacher.name} –{' '}
+            {siteConfig.teacher.title}
           </div>
-          <div className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
             <button
+              type="button"
               onClick={() => navigateTo('privacy')}
-              className="hover:text-[var(--text-primary)] transition-colors"
+              className="hover:text-[var(--th-text)] transition-colors"
             >
               سياسة الخصوصية
             </button>
             <button
+              type="button"
               onClick={() => navigateTo('terms')}
-              className="hover:text-[var(--text-primary)] transition-colors"
+              className="hover:text-[var(--th-text)] transition-colors"
             >
               شروط الاستخدام
             </button>
             <button
+              type="button"
               onClick={() => navigateTo('contact')}
-              className="hover:text-[var(--text-primary)] transition-colors"
+              className="hover:text-[var(--th-text)] transition-colors"
             >
               اتصل بنا
             </button>
             {/* بوابة الإدارة السرية للمدرس فقط */}
             <button
+              type="button"
               onClick={openTeacherLoginModal}
               title="الدخول المحمي للإدارة"
-              className="inline-flex items-center gap-1 text-[11px] opacity-60 hover:opacity-100 hover:text-[var(--color-primary)] transition-all"
+              className="inline-flex items-center gap-1 text-[11px] opacity-60 hover:opacity-100 hover:text-[var(--th-primary)] transition-all"
             >
               <Lock className="w-3 h-3" />
               <span>{siteConfig.security.adminPortalLabel}</span>
