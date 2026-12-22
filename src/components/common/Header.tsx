@@ -9,7 +9,7 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { siteConfig } from '../../config/site';
 import {
-  Terminal,
+  BookOpen,
   Sun,
   Moon,
   Palette,
@@ -37,7 +37,7 @@ export const Header: React.FC = () => {
     { id: 'home', label: 'الرئيسية', show: true },
     { id: 'courses', label: 'الكورسات', show: featureFlags.courses },
     { id: 'student-dashboard', label: 'تقدمي', show: true },
-    { id: 'about', label: 'عن المدرس', show: true },
+    { id: 'about', label: 'عن المستر', show: true },
     { id: 'faq', label: 'الأسئلة الشائعة', show: true },
     { id: 'contact', label: 'تواصل معنا', show: true },
   ].filter((item) => item.show);
@@ -61,10 +61,15 @@ export const Header: React.FC = () => {
               className="w-9 h-9 flex items-center justify-center shadow-sm transition-transform group-hover:scale-105 th-brand-bg shrink-0"
               style={{ borderRadius: 'var(--th-radius-sm)' }}
             >
-              <Terminal className="w-4 h-4 sm:w-5 sm:h-5" />
+              <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
             </span>
-            <span className="text-sm sm:text-base font-extrabold leading-[1.4] text-[var(--th-text)]">
-              {siteConfig.brand.shortName === 'HamoudaDev' ? siteConfig.teacher.name : siteConfig.brand.name}
+            <span className="flex flex-col leading-tight">
+              <span className="text-sm sm:text-base font-extrabold text-[var(--th-text)]">
+                {siteConfig.teacher.name}
+              </span>
+              <span className="hidden sm:block text-[10px] font-bold tracking-wide text-[var(--th-primary)] font-en" dir="ltr">
+                English Academy
+              </span>
             </span>
           </button>
 

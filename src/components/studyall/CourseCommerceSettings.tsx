@@ -594,7 +594,7 @@ export const CourseCommerceSettings: React.FC<CourseCommerceSettingsProps> = ({
                     .filter(Boolean),
                 })
               }
-              placeholder={'كتابة برامج Python احترافية\nحل أسئلة النظام الجديد\nبناء مشروع عملي متكامل'}
+              placeholder={'إتقان مفردات الوحدات بالنطق الصحيح\nفهم قواعد المنهج وحل أسئلة النظام الجديد\nكتابة فقرات ومقالات احترافية'}
               className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]"
             />
           </div>
@@ -613,7 +613,7 @@ export const CourseCommerceSettings: React.FC<CourseCommerceSettingsProps> = ({
                     .filter(Boolean),
                 })
               }
-              placeholder={'حاسوب أو هاتف ذكي\nلا يشترط خبرة سابقة في البرمجة'}
+              placeholder={'حاسوب أو هاتف ذكي\nلا يشترط خبرة سابقة في اللغة الإنجليزية'}
               className="w-full px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]"
             />
           </div>

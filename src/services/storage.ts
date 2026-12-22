@@ -27,16 +27,16 @@ import {
 import { studyAllStorage } from './studyAllStorage';
 
 const STORAGE_KEYS = {
-  COURSES: 'hamouda_courses_v4',
-  QUIZZES: 'hamouda_quizzes_v4',
-  STUDENTS: 'hamouda_students_v4',
-  PAYMENTS: 'hamouda_payments_v4',
-  ANNOUNCEMENTS: 'hamouda_announcements_v4',
-  ACTIVATION_CODES: 'hamouda_codes_v4',
-  ACTIVE_STUDENT_ID: 'hamouda_active_student_id_v4',
-  GROUPS: 'hamouda_groups_v1',
-  AUDIT_LOG: 'hamouda_audit_log_v1',
-  CUSTOM_THEMES: 'hamouda_custom_themes_v1',
+  COURSES: 'anir_english_courses_v1',
+  QUIZZES: 'anir_english_quizzes_v1',
+  STUDENTS: 'anir_english_students_v1',
+  PAYMENTS: 'anir_english_payments_v1',
+  ANNOUNCEMENTS: 'anir_english_announcements_v1',
+  ACTIVATION_CODES: 'anir_english_codes_v1',
+  ACTIVE_STUDENT_ID: 'anir_english_active_student_id_v1',
+  GROUPS: 'anir_english_groups_v1',
+  AUDIT_LOG: 'anir_english_audit_log_v1',
+  CUSTOM_THEMES: 'anir_english_custom_themes_v1',
 };
 
 export const STORAGE_SCHEMA_VERSION = 4;
@@ -246,7 +246,7 @@ class StorageService {
   }): ActivationCode[] {
     const existing = this.getActivationCodes();
     const created: ActivationCode[] = [];
-    const prefix = siteConfig.security.codePrefix || 'HM';
+    const prefix = siteConfig.security.codePrefix || 'AW';
     const year = new Date().getFullYear();
     const existingSet = new Set(existing.map((c) => c.code.toUpperCase()));
     const normalizedAssignedPhone = params.assignedStudentPhone

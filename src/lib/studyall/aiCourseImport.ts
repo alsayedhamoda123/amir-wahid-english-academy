@@ -1026,9 +1026,9 @@ export function buildSampleTemplateJson(mode: AiBuilderMode): string {
       {
         type: 'exam',
         exam: {
-          title: 'اختبار سريع — أساسيات Python',
-          description: 'اختبار تقييمي على المتغيرات والشروط.',
-          subject: siteConfig.teacher.subject || 'البرمجة',
+          title: 'اختبار سريع — قواعد اللغة الإنجليزية',
+          description: 'اختبار تقييمي على الأزمنة والمفردات.',
+          subject: siteConfig.teacher.subject || 'اللغة الإنجليزية',
           grade: 'sec1',
           mode: 'EXAM',
           durationMinutes: 15,
@@ -1045,19 +1045,19 @@ export function buildSampleTemplateJson(mode: AiBuilderMode): string {
         questions: [
           {
             id: 'q1',
-            text: 'ما هي الدالة المستخدمة لطباعة نص في لغة Python؟',
-            options: ['print()', 'echo()', 'console.log()', 'write()'],
-            correctOptionIndex: 0,
+            text: 'Choose the correct answer: She ___ English every day.',
+            options: ['study', 'studies', 'studying', 'studied'],
+            correctOptionIndex: 1,
             points: 2,
-            explanation: 'الدالة print() هي الدالة الأساسية للطباعة في Python.',
+            explanation: 'مع الفاعل المفرد الغائب She في المضارع البسيط نضيف ies بعد حذف y المسبوقة بساكن.',
           },
           {
             id: 'q2',
-            text: 'أي من الأنواع التالية يمثل عدد صحيح في Python؟',
-            options: ['str', 'float', 'int', 'bool'],
-            correctOptionIndex: 2,
+            text: 'What is the synonym of "achieve"?',
+            options: ['fail', 'accomplish', 'ignore', 'forget'],
+            correctOptionIndex: 1,
             points: 2,
-            explanation: 'int تمثل الأعداد الصحيحة (Integers).',
+            explanation: 'achieve تعني يُحقق وترادف accomplish.',
           },
         ],
       },
@@ -1070,34 +1070,34 @@ export function buildSampleTemplateJson(mode: AiBuilderMode): string {
     {
       type: 'course',
       course: {
-        title: 'أساسيات Python للمرحلة الثانوية',
-        shortDescription: 'تعلم البرمجة من الصفر حتى بناء أول مشاريعك التفاعلية.',
-        description: 'كورس تطبيقي منظم يشمل شرحاً مبسطاً وتمارين واختبارات تفاعلية.',
-        subject: siteConfig.teacher.subject || 'البرمجة',
+        title: 'اللغة الإنجليزية — الصف الأول الثانوي',
+        shortDescription: 'شرح مبسط للمفردات والقواعد والرواية مع تدريبات تفاعلية.',
+        description: 'كورس متكامل يشمل مفردات الوحدات، القواعد اللغوية، القراءة، واختبارات تفاعلية.',
+        subject: siteConfig.teacher.subject || 'اللغة الإنجليزية',
         grade: 'sec1',
-        gradeLabel: 'أولى ثانوي',
-        level: 'مبتدئ',
-        colorHex: '#2563EB',
+        gradeLabel: '1 ثانوي',
+        level: 'متوسط',
+        colorHex: '#0E7C5A',
         isFree: false,
-        price: 300,
-        originalPrice: 450,
-        discountPrice: 225,
+        price: 250,
+        originalPrice: 350,
+        discountPrice: 200,
         discountEndsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-        discountLabel: 'خصم الإطلاق 25%',
+        discountLabel: 'خصم الإطلاق',
         certificateEnabled: true,
         accessDurationDays: 0,
         dripMode: 'all',
         allowGifting: true,
         whatYouWillLearn: [
-          'كتابة برامج Python سليمة',
-          'التعامل مع المتغيرات والشروط والحلقات',
+          'إتقان مفردات الوحدات بالنطق الصحيح',
+          'فهم القواعد اللغوية وحل أسئلة النظام الجديد',
         ],
         requirements: ['هاتف أو حاسوب', 'لا يشترط خبرة سابقة'],
         visibility: 'DRAFT',
       },
       coupons: [
         {
-          code: 'START20',
+          code: 'ENGLISH20',
           type: 'percent',
           value: 20,
           maxUses: 30,
@@ -1107,26 +1107,26 @@ export function buildSampleTemplateJson(mode: AiBuilderMode): string {
       ],
       sections: [
         {
-          title: 'الوحدة الأولى: البداية الصحيحة',
-          description: 'التعرف على لغة Python وأول برنامج.',
+          title: 'Unit 1: Egypt\'s Heritage',
+          description: 'المفردات الأساسية وزمن الماضي البسيط والمستمر.',
           lessons: [
             {
-              title: 'الدرس الأول: ما هي البرمجة وأول كود',
+              title: 'Lesson 1: Vocabulary & Past Simple',
               lessonType: 'STANDARD',
               durationMinutes: 20,
               isFreePreview: true,
               pages: [
                 {
-                  title: 'مقدمة وأول برنامج',
+                  title: 'شرح القاعدة والمفردات',
                   blocks: [
                     {
                       type: 'text',
-                      text: '## مرحباً بك في عالم Python\nنكتب أول سطر برمجي باستخدام `print("Hello")`',
+                      text: '## Past Simple Tense\nنستخدم الماضي البسيط للتعبير عن حدث انتهى في الماضي، مثل: `We visited Luxor last year.`',
                       direction: 'RTL',
                     },
                     {
                       type: 'note',
-                      text: 'تأكد من كتابة علامات التنصيص بشكل سليم.',
+                      text: 'انتبه للكلمات الدالة مثل yesterday و last و ago.',
                     },
                     {
                       type: 'question',
@@ -1142,11 +1142,11 @@ export function buildSampleTemplateJson(mode: AiBuilderMode): string {
       questions: [
         {
           id: 'q1',
-          text: 'ما ناتج تنفيذ print(2 + 3) في Python؟',
-          options: ['5', '23', '2 + 3', 'خطأ'],
-          correctOptionIndex: 0,
+          text: 'They ___ the pyramids last Friday.',
+          options: ['visit', 'visited', 'visiting', 'will visit'],
+          correctOptionIndex: 1,
           points: 2,
-          explanation: 'يقوم Python بجمع الرقمين 2 و 3 ثم طباعة الناتج 5.',
+          explanation: 'وجود last Friday يدل على الماضي البسيط لذلك نختار visited.',
         },
       ],
       exams: [

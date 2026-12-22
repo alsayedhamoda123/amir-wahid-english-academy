@@ -150,10 +150,12 @@ export const StudyAllCourseStudio: React.FC<StudyAllCourseStudioProps> = ({
         new Set(
           [
             siteConfig.teacher.subject,
-            'البرمجة',
-            'الذكاء الاصطناعي',
-            'تطوير الويب',
-            'علوم الحاسب',
+            'اللغة الإنجليزية',
+            'القواعد (Grammar)',
+            'المفردات (Vocabulary)',
+            'الصوتيات (Phonics)',
+            'القراءة والكتابة',
+            'القصص والروايات',
             'الرياضيات',
             'الفيزياء',
             'الكيمياء',

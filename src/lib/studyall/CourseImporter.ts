@@ -183,7 +183,7 @@ export async function importCourseFromCrs(
       description: rawCourse.description || '',
       shortDescription: rawCourse.shortDescription || rawCourse.description || '',
       subtitle: rawCourse.subtitle || rawCourse.description || '',
-      subject: rawCourse.subject || 'البرمجة',
+      subject: rawCourse.subject || 'اللغة الإنجليزية',
       grade: rawCourse.grade || 'sec1',
       gradeLabel: rawCourse.gradeLabel || 'أولى ثانوي',
       level: rawCourse.level || 'مبتدئ',

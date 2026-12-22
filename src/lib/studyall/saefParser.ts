@@ -2,7 +2,7 @@
  * @file saefParser.ts
  * محرك استيراد الاختبارات النصية بصيغة SAEF (Study All Exam Format):
  * EXAM: عنوان الامتحان
- * SUBJECT: البرمجة
+ * SUBJECT: اللغة الإنجليزية
  * QUESTION: نص السؤال
  * OPTION: الخيار الأول
  * OPTION: الخيار الثاني
@@ -40,7 +40,7 @@ function parseAnswerIndex(raw: string, optionCount: number): number {
 export function parseSaefText(rawText: string, authorName = ''): SaefParseResult {
   const lines = rawText.replace(/\r\n/g, '\n').split('\n');
   let title = 'اختبار مستورد (SAEF)';
-  let subject = 'البرمجة';
+  let subject = 'اللغة الإنجليزية';
   let durationMinutes = 30;
 
   const questions: ImtQuestion[] = [];

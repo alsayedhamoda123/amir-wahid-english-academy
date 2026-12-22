@@ -8,7 +8,7 @@ import React from 'react';
 import { siteConfig } from '../../config/site';
 import { useApp } from '../../context/AppContext';
 import {
-  Terminal,
+  BookOpen,
   Phone,
   Mail,
   Clock,
@@ -40,7 +40,7 @@ export const Footer: React.FC = () => {
                 className="w-9 h-9 th-brand-bg flex items-center justify-center shadow-sm shrink-0"
                 style={{ borderRadius: 'var(--th-radius-sm)' }}
               >
-                <Terminal className="w-5 h-5" />
+                <BookOpen className="w-5 h-5" />
               </div>
               <span className="text-base sm:text-lg font-black text-[var(--th-text)]">
                 {siteConfig.teacher.name}

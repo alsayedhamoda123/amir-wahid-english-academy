@@ -15,7 +15,7 @@ import {
   Layers,
   CheckCircle2,
   ArrowLeft,
-  Terminal,
+  Languages,
   Users,
   Award,
   Tag,
@@ -27,6 +27,15 @@ interface CourseCatalogProps {
   limit?: number;
   showTitle?: boolean;
   compactMode?: boolean;
+}
+
+type StageFilter = 'all' | 'primary' | 'prep' | 'secondary';
+
+function detectGradeStage(gradeId: string): StageFilter {
+  if (gradeId.startsWith('prim')) return 'primary';
+  if (gradeId.startsWith('prep')) return 'prep';
+  if (gradeId.startsWith('sec')) return 'secondary';
+  return 'all';
 }
 
 export const CourseCatalog: React.FC<CourseCatalogProps> = ({
@@ -44,34 +53,59 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
   } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedStage, setSelectedStage] = useState<StageFilter>('all');
   const [selectedGrade, setSelectedGrade] = useState('all');
   const [priceFilter, setPriceFilter] = useState<'all' | 'free' | 'paid'>('all');
 
   const publishedCourses = useMemo(() => courses.filter((c) => c.published), [courses]);
 
+  const stageCounts = useMemo(() => {
+    const counts = { all: publishedCourses.length, primary: 0, prep: 0, secondary: 0 };
+    publishedCourses.forEach((c) => {
+      const st = detectGradeStage(c.grade);
+      if (st !== 'all') counts[st] += 1;
+    });
+    return counts;
+  }, [publishedCourses]);
+
+  const stageTabs: Array<{ id: StageFilter; label: string; count: number }> = [
+    { id: 'all', label: 'كل المراحل', count: stageCounts.all },
+    { id: 'primary', label: 'الابتدائية (1–6)', count: stageCounts.primary },
+    { id: 'prep', label: 'الإعدادية (1–3)', count: stageCounts.prep },
+    { id: 'secondary', label: 'الثانوية (1–3)', count: stageCounts.secondary },
+  ];
+
   const dynamicGradeFilters = useMemo(() => {
-    const items: Array<{ id: string; title: string; shortTitle: string }> = [
-      { id: 'all', title: 'كل الكورسات', shortTitle: 'الكل' },
-    ];
+    const items: Array<{ id: string; title: string; shortTitle: string; stage?: string }> = [];
     const seen = new Set<string>(['all']);
     siteConfig.grades
       .filter((g) => g.id !== 'all')
       .forEach((g) => {
-        if (!seen.has(g.id)) {
-          seen.add(g.id);
-          items.push({ id: g.id, title: g.title, shortTitle: g.shortTitle });
+        if (selectedStage === 'all' || g.stage === selectedStage || detectGradeStage(g.id) === selectedStage) {
+          if (!seen.has(g.id)) {
+            seen.add(g.id);
+            items.push({ id: g.id, title: g.title, shortTitle: g.shortTitle, stage: g.stage });
+          }
         }
       });
     publishedCourses.forEach((c) => {
       const label = (c.gradeLabel || '').trim();
       const key = (c.grade || label).trim();
-      if (label && key && !seen.has(key)) {
-        seen.add(key);
-        items.push({ id: key, title: label, shortTitle: label });
+      const st = detectGradeStage(key);
+      if (selectedStage === 'all' || st === selectedStage) {
+        if (label && key && !seen.has(key)) {
+          seen.add(key);
+          items.push({ id: key, title: label, shortTitle: label, stage: st });
+        }
       }
     });
     return items;
-  }, [publishedCourses]);
+  }, [publishedCourses, selectedStage]);
+
+  const handleStageSelect = (stage: StageFilter) => {
+    setSelectedStage(stage);
+    setSelectedGrade('all');
+  };
 
   const filteredCourses = useMemo(() => {
     return publishedCourses.filter((c) => {
@@ -79,7 +113,11 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
       const matchesSearch =
         c.title.toLowerCase().includes(q) ||
         c.subtitle.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q);
+        c.description.toLowerCase().includes(q) ||
+        (c.gradeLabel || '').toLowerCase().includes(q);
+
+      const courseStage = detectGradeStage(c.grade);
+      const matchesStage = selectedStage === 'all' || courseStage === selectedStage;
 
       const matchesGrade =
         selectedGrade === 'all' ||
@@ -91,14 +129,19 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
         (priceFilter === 'free' && c.isFree) ||
         (priceFilter === 'paid' && !c.isFree);
 
-      return matchesSearch && matchesGrade && matchesPrice;
+      return matchesSearch && matchesStage && matchesGrade && matchesPrice;
     });
-  }, [publishedCourses, searchQuery, selectedGrade, priceFilter]);
+  }, [publishedCourses, searchQuery, selectedStage, selectedGrade, priceFilter]);
 
   const displayedCourses = limit ? filteredCourses.slice(0, limit) : filteredCourses;
 
   const freeCount = useMemo(
     () => publishedCourses.filter((c) => c.isFree).length,
+    [publishedCourses]
+  );
+
+  const totalUnitsCount = useMemo(
+    () => publishedCourses.reduce((sum, c) => sum + c.modules.length, 0),
     [publishedCourses]
   );
 
@@ -116,14 +159,14 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
             <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-3 max-w-2xl text-right min-w-0">
                 <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[var(--th-primary)]">
-                  <Terminal className="w-4 h-4 shrink-0" />
-                  <span>المسارات الدراسية والتدريب العملي</span>
+                  <Languages className="w-4 h-4 shrink-0" />
+                  <span>المنهج المصري المحدّث 2025/2026</span>
                 </div>
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--th-text)] leading-[1.45]">
-                  كورسات {siteConfig.teacher.subject} والذكاء الاصطناعي
+                  كورسات {siteConfig.teacher.subject} (من 1 ابتدائي إلى 3 ثانوي)
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--th-text-muted)] leading-relaxed">
-                  استكشف كافة المسارات المعتمدة مع {siteConfig.teacher.name} — شرح عملي بالأكواد، امتحانات تفاعلية، وتفعيل فوري.
+                  اختر صفك الدراسي مع {siteConfig.teacher.name} — كل كورس منظم إلى وحدات ودروس وصفحات (مفردات + قواعد + قراءة وكتابة + كويز تفاعلي بتصحيح فوري).
                 </p>
 
                 <div className="relative max-w-md pt-2">
@@ -132,28 +175,31 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="ابحث باسم الكورس أو الموضوع..."
-                    className="th-input pr-10 text-xs sm:text-sm"
+                    placeholder="ابحث بالصف الدراسي أو اسم الوحدة (مثال: تالتة ثانوي، Gen Alpha)..."
+                    className="th-input text-xs sm:text-sm"
+                    style={{ paddingRight: '2.6rem' }}
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 shrink-0 w-full sm:w-auto sm:min-w-[210px]">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 shrink-0 w-full sm:w-auto sm:min-w-[230px]">
                 <div className="th-surface-variant p-4 text-center">
                   <div className="text-2xl sm:text-3xl font-black font-mono tabular-nums text-[var(--th-text)] flex items-center justify-center gap-1.5">
                     <BookOpen className="w-5 h-5 text-[var(--th-primary)]" />
                     <span>{publishedCourses.length}</span>
                   </div>
-                  <span className="text-[11px] font-bold text-[var(--th-text-muted)]">كورس منشور</span>
+                  <span className="text-[11px] font-bold text-[var(--th-text-muted)]">كورس كامل</span>
                 </div>
                 <div className="th-surface-variant p-4 text-center">
                   <div
                     className="text-2xl sm:text-3xl font-black font-mono tabular-nums"
                     style={{ color: 'var(--th-success)' }}
                   >
-                    {freeCount}
+                    {freeCount > 0 ? freeCount : totalUnitsCount}
                   </div>
-                  <span className="text-[11px] font-bold text-[var(--th-text-muted)]">متاح مجاناً</span>
+                  <span className="text-[11px] font-bold text-[var(--th-text-muted)]">
+                    {freeCount > 0 ? 'متاح مجاناً' : 'وحدة تعليمية'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -165,10 +211,10 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 text-right">
             <div className="space-y-1">
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--th-text)] leading-[1.45]">
-                أحدث الكورسات
+                استكشف كورساتنا الـ {publishedCourses.length}
               </h2>
               <p className="text-xs sm:text-sm text-[var(--th-text-muted)]">
-                اختر مسارك الدراسي وابدأ التطبيق العملي مع {siteConfig.teacher.name}.
+                اختر المرحلة والصف الدراسي وابدأ الدرس التجريبي المجاني مع {siteConfig.teacher.name}.
               </p>
             </div>
 
@@ -183,42 +229,74 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
           </div>
         )}
 
-        {/* شريط الفلترة */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {dynamicGradeFilters.map((grade) => (
-              <button
-                key={grade.id}
-                type="button"
-                onClick={() => setSelectedGrade(grade.id)}
-                className={`th-chip ${selectedGrade === grade.id ? 'th-chip-active' : ''}`}
-              >
-                {compactMode ? grade.shortTitle : grade.title}
-              </button>
-            ))}
+        {/* شريط الفلترة بمستويين: المرحلة ثم الصف الدراسي */}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              {stageTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleStageSelect(tab.id)}
+                  className={`th-chip whitespace-nowrap ${selectedStage === tab.id ? 'th-chip-active' : ''}`}
+                >
+                  {tab.label} ({tab.count})
+                </button>
+              ))}
+            </div>
+
+            {!compactMode && (
+              <div className="flex items-center gap-1 p-1 th-surface-variant shrink-0 self-start sm:self-auto">
+                {(
+                  [
+                    { id: 'all', label: 'الكل' },
+                    { id: 'free', label: 'مجاني' },
+                    { id: 'paid', label: 'مدفوع' },
+                  ] as const
+                ).map((pf) => (
+                  <button
+                    key={pf.id}
+                    type="button"
+                    onClick={() => setPriceFilter(pf.id)}
+                    className={`px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                      priceFilter === pf.id
+                        ? 'th-chip-active'
+                        : 'text-[var(--th-text-muted)] hover:text-[var(--th-text)]'
+                    }`}
+                    style={{ borderRadius: 'var(--th-radius-sm)' }}
+                  >
+                    {pf.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {!compactMode && (
-            <div className="flex items-center gap-1 p-1 th-surface-variant shrink-0 self-start sm:self-auto">
-              {(
-                [
-                  { id: 'all', label: 'الكل' },
-                  { id: 'free', label: 'مجاني' },
-                  { id: 'paid', label: 'مدفوع' },
-                ] as const
-              ).map((pf) => (
+          {selectedStage !== 'all' && dynamicGradeFilters.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              <button
+                type="button"
+                onClick={() => setSelectedGrade('all')}
+                className={`px-3 py-1.5 text-xs font-bold rounded-full border transition-colors whitespace-nowrap ${
+                  selectedGrade === 'all'
+                    ? 'border-[var(--th-primary)] bg-[var(--th-primary-container)] text-[var(--th-text)]'
+                    : 'border-[var(--th-outline)] text-[var(--th-text-muted)] hover:text-[var(--th-text)]'
+                }`}
+              >
+                كل صفوف المرحلة
+              </button>
+              {dynamicGradeFilters.map((grade) => (
                 <button
-                  key={pf.id}
+                  key={grade.id}
                   type="button"
-                  onClick={() => setPriceFilter(pf.id)}
-                  className={`px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                    priceFilter === pf.id
-                      ? 'th-chip-active'
-                      : 'text-[var(--th-text-muted)] hover:text-[var(--th-text)]'
+                  onClick={() => setSelectedGrade(grade.id)}
+                  className={`px-3 py-1.5 text-xs font-bold rounded-full border transition-colors whitespace-nowrap ${
+                    selectedGrade === grade.id
+                      ? 'border-[var(--th-primary)] bg-[var(--th-primary-container)] text-[var(--th-text)]'
+                      : 'border-[var(--th-outline)] text-[var(--th-text-muted)] hover:text-[var(--th-text)]'
                   }`}
-                  style={{ borderRadius: 'var(--th-radius-sm)' }}
                 >
-                  {pf.label}
+                  {grade.shortTitle}
                 </button>
               ))}
             </div>

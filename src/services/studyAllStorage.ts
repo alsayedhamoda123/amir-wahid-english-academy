@@ -18,13 +18,13 @@ import { Course, CourseCoupon, Lesson, Module, Quiz } from '../types';
 import { storage } from './storage';
 
 const KEYS = {
-  COURSES: 'studyall_courses_v1',
-  QUESTIONS: 'studyall_questions_v1',
-  EXAMS: 'studyall_exams_v1',
-  ATTEMPTS: 'studyall_exam_attempts_v1',
-  PROGRESS: 'studyall_course_progress_v1',
-  FORM_SUBMISSIONS: 'studyall_form_submissions_v1',
-  COUPONS: 'hamouda_coupons_v1',
+  COURSES: 'anir_studyall_courses_v1',
+  QUESTIONS: 'anir_studyall_questions_v1',
+  EXAMS: 'anir_studyall_exams_v1',
+  ATTEMPTS: 'anir_studyall_exam_attempts_v1',
+  PROGRESS: 'anir_studyall_course_progress_v1',
+  FORM_SUBMISSIONS: 'anir_studyall_form_submissions_v1',
+  COUPONS: 'anir_english_coupons_v1',
 };
 
 export interface EffectiveCoursePrice {
@@ -193,7 +193,7 @@ export function mapStudyAllCourseToPublicCourse(bundle: CourseWithSectionsAndLes
     thumbnail:
       cover && !cover.startsWith('studyall://media/')
         ? cover
-        : 'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?auto=format&fit=crop&w=900&q=80',
+        : '/assets/english/cover-secondary-english.jpg',
     videoPreviewUrl: course.videoPreviewUrl || undefined,
     description: course.description || '',
     requirements: Array.isArray(course.requirements) ? course.requirements : [],

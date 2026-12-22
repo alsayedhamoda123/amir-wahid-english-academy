@@ -22,6 +22,7 @@ import { studyAllStorage } from '../../services/studyAllStorage';
 import { sanitizeSafeUrl } from '../../lib/security';
 import { useResolvedMediaUrl } from './useResolvedMediaUrl';
 import { StudyAllExamRunner } from './StudyAllExamRunner';
+import { speakEnglish } from '../../lib/englishSpeech';
 import {
   AlertCircle,
   AlertTriangle,
@@ -43,6 +44,7 @@ import {
   RotateCcw,
   Send,
   Sparkles,
+  Volume2,
   X,
   XCircle,
   ZoomIn,
@@ -61,6 +63,14 @@ interface ContentBlockRendererProps {
   compact?: boolean;
 }
 
+const isMostlyEnglishCell = (value: string): boolean => {
+  const clean = value.replace(/[*`]/g, '').trim();
+  if (!clean || clean.length < 2) return false;
+  const latinCount = (clean.match(/[A-Za-z]/g) || []).length;
+  const arabicCount = (clean.match(/[\u0600-\u06FF]/g) || []).length;
+  return latinCount >= 2 && latinCount > arabicCount;
+};
+
 const SafeFormattedText: React.FC<{ text: string; dir?: 'rtl' | 'ltr' | 'auto' }> = ({
   text,
   dir = 'auto',
@@ -76,18 +86,167 @@ const SafeFormattedText: React.FC<{ text: string; dir?: 'rtl' | 'ltr' | 'auto' }
         );
       }
       if (tok.startsWith('`') && tok.endsWith('`') && tok.length > 2) {
+        const inner = tok.slice(1, -1);
+        const speakable = isMostlyEnglishCell(inner);
         return (
-          <code
-            key={i}
-            dir="ltr"
-            className="px-1.5 py-0.5 mx-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--color-primary)] font-mono text-[0.9em]"
-          >
-            {tok.slice(1, -1)}
-          </code>
+          <span key={i} className="inline-flex items-center gap-1 mx-0.5 align-baseline">
+            <code
+              dir="ltr"
+              className="px-1.5 py-0.5 rounded bg-[var(--th-primary-container)]/50 border border-[var(--border-subtle)] text-[var(--color-primary)] font-en font-semibold text-[0.92em]"
+            >
+              {inner}
+            </code>
+            {speakable && (
+              <button
+                type="button"
+                onClick={() => speakEnglish(inner)}
+                title={`استمع لنطق: ${inner}`}
+                aria-label={`استمع لنطق ${inner}`}
+                className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[var(--color-primary)] hover:bg-[var(--th-primary-container)] transition-colors shrink-0"
+              >
+                <Volume2 className="w-3 h-3" />
+              </button>
+            )}
+          </span>
         );
       }
       return <React.Fragment key={i}>{tok}</React.Fragment>;
     });
+  };
+
+  const renderLinesWithTables = (lines: string[], keyPrefix: string) => {
+    const nodes: React.ReactNode[] = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const trimmed = lines[i].trim();
+
+      // Detect Markdown table (header | ... | followed by separator | --- |)
+      if (
+        trimmed.startsWith('|') &&
+        trimmed.endsWith('|') &&
+        i + 1 < lines.length &&
+        /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())
+      ) {
+        const parseRow = (rowLine: string) =>
+          rowLine
+            .trim()
+            .slice(1, -1)
+            .split('|')
+            .map((cell) => cell.trim());
+
+        const headers = parseRow(trimmed);
+        i += 2; // skip header & separator
+        const rows: string[][] = [];
+        while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
+          rows.push(parseRow(lines[i]));
+          i += 1;
+        }
+
+        nodes.push(
+          <div
+            key={`${keyPrefix}-tbl-${i}`}
+            className="overflow-x-auto my-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+          >
+            <table className="w-full text-xs sm:text-sm border-collapse min-w-[320px]">
+              <thead>
+                <tr className="bg-[var(--th-primary-container)]/50 border-b border-[var(--border-subtle)]">
+                  {headers.map((h, hIdx) => (
+                    <th
+                      key={hIdx}
+                      dir="auto"
+                      className="px-3.5 py-2.5 text-right font-extrabold text-[var(--text-primary)] whitespace-nowrap"
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, rIdx) => (
+                  <tr
+                    key={rIdx}
+                    className="border-b last:border-b-0 border-[var(--border-subtle)]/70 hover:bg-[var(--bg-canvas)]/50 transition-colors"
+                  >
+                    {row.map((cell, cIdx) => {
+                      const englishWord = cIdx === 0 && isMostlyEnglishCell(cell);
+                      const cleanForSpeech = cell.replace(/[*`]/g, '').split('/')[0].trim();
+                      return (
+                        <td
+                          key={cIdx}
+                          dir={isMostlyEnglishCell(cell) ? 'ltr' : 'auto'}
+                          className={`px-3.5 py-2.5 align-middle ${
+                            isMostlyEnglishCell(cell)
+                              ? 'text-left font-en font-semibold text-[var(--text-primary)]'
+                              : 'text-right text-[var(--text-primary)]'
+                          }`}
+                        >
+                          <div className={`inline-flex items-center gap-1.5 ${englishWord ? 'flex-nowrap' : ''}`}>
+                            {englishWord && (
+                              <button
+                                type="button"
+                                onClick={() => speakEnglish(cleanForSpeech)}
+                                title={`استمع لنطق: ${cleanForSpeech}`}
+                                aria-label={`استمع لنطق ${cleanForSpeech}`}
+                                className="w-6 h-6 rounded-full bg-[var(--th-primary-container)] text-[var(--color-primary)] flex items-center justify-center shrink-0 hover:opacity-85 transition-opacity"
+                              >
+                                <Volume2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            <span>{renderInline(cell)}</span>
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+        continue;
+      }
+
+      if (!trimmed) {
+        nodes.push(<div key={`${keyPrefix}-sp-${i}`} className="h-1" />);
+      } else if (trimmed.startsWith('### ')) {
+        nodes.push(
+          <h4 key={`${keyPrefix}-h3-${i}`} dir="auto" className="text-base font-extrabold text-[var(--text-primary)] pt-1.5">
+            {renderInline(trimmed.slice(4))}
+          </h4>
+        );
+      } else if (trimmed.startsWith('## ')) {
+        nodes.push(
+          <h3 key={`${keyPrefix}-h2-${i}`} dir="auto" className="text-lg font-black text-[var(--text-primary)] pt-1.5">
+            {renderInline(trimmed.slice(3))}
+          </h3>
+        );
+      } else if (trimmed.startsWith('# ')) {
+        nodes.push(
+          <h2 key={`${keyPrefix}-h1-${i}`} dir="auto" className="text-xl font-black text-[var(--text-primary)] pt-1.5">
+            {renderInline(trimmed.slice(2))}
+          </h2>
+        );
+      } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+        nodes.push(
+          <div key={`${keyPrefix}-li-${i}`} className="flex items-start gap-2 pr-2">
+            <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] shrink-0" />
+            <p dir="auto" className="flex-1">
+              {renderInline(trimmed.slice(2))}
+            </p>
+          </div>
+        );
+      } else {
+        nodes.push(
+          <p key={`${keyPrefix}-p-${i}`} dir="auto" className="whitespace-pre-wrap">
+            {renderInline(lines[i])}
+          </p>
+        );
+      }
+      i += 1;
+    }
+
+    return nodes;
   };
 
   const segments = (text || '').split(/(```[\s\S]*?```)/g);
@@ -98,59 +257,28 @@ const SafeFormattedText: React.FC<{ text: string; dir?: 'rtl' | 'ltr' | 'auto' }
         if (seg.startsWith('```') && seg.endsWith('```')) {
           const inner = seg.slice(3, -3).replace(/^[a-zA-Z0-9_-]*\n/, '');
           return (
-            <pre
+            <div
               key={sIdx}
               dir="ltr"
-              className="p-4 rounded-2xl bg-slate-950 text-sky-200 border border-slate-800 font-mono text-xs overflow-x-auto leading-relaxed"
+              className="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-en text-xs sm:text-sm overflow-x-auto leading-relaxed whitespace-pre-wrap relative"
             >
+              <button
+                type="button"
+                onClick={() => speakEnglish(inner)}
+                title="استمع للقراءة الصوتية"
+                className="float-right ml-2 mb-1 px-2.5 py-1 rounded-lg bg-[var(--th-primary-container)] text-[var(--color-primary)] text-[11px] font-bold inline-flex items-center gap-1 hover:opacity-85"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                <span>Listen</span>
+              </button>
               {inner}
-            </pre>
+            </div>
           );
         }
 
-        const lines = seg.split('\n');
         return (
           <div key={sIdx} className="space-y-1.5">
-            {lines.map((line, lIdx) => {
-              const trimmed = line.trim();
-              if (!trimmed) return <div key={lIdx} className="h-1" />;
-              if (trimmed.startsWith('### ')) {
-                return (
-                  <h4 key={lIdx} dir="auto" className="text-base font-extrabold text-[var(--text-primary)] pt-1">
-                    {renderInline(trimmed.slice(4))}
-                  </h4>
-                );
-              }
-              if (trimmed.startsWith('## ')) {
-                return (
-                  <h3 key={lIdx} dir="auto" className="text-lg font-black text-[var(--text-primary)] pt-1">
-                    {renderInline(trimmed.slice(3))}
-                  </h3>
-                );
-              }
-              if (trimmed.startsWith('# ')) {
-                return (
-                  <h2 key={lIdx} dir="auto" className="text-xl font-black text-[var(--text-primary)] pt-1">
-                    {renderInline(trimmed.slice(2))}
-                  </h2>
-                );
-              }
-              if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-                return (
-                  <div key={lIdx} className="flex items-start gap-2 pr-2">
-                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] shrink-0" />
-                    <p dir="auto" className="flex-1">
-                      {renderInline(trimmed.slice(2))}
-                    </p>
-                  </div>
-                );
-              }
-              return (
-                <p key={lIdx} dir="auto" className="whitespace-pre-wrap">
-                  {renderInline(line)}
-                </p>
-              );
-            })}
+            {renderLinesWithTables(seg.split('\n'), `s-${sIdx}`)}
           </div>
         );
       })}

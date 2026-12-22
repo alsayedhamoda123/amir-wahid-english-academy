@@ -70,7 +70,7 @@ export const StudyAllExamStudio: React.FC<StudyAllExamStudioProps> = ({
 
   const [showNewForm, setShowNewForm] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-  const [newSubject, setNewSubject] = useState(siteConfig.teacher.subject || 'البرمجة');
+  const [newSubject, setNewSubject] = useState(siteConfig.teacher.subject || 'اللغة الإنجليزية');
   const [newMode, setNewMode] = useState<ExamMode>('EXAM');
   const [newDuration, setNewDuration] = useState('30');
   const [newTotalScore, setNewTotalScore] = useState('100');
@@ -1039,7 +1039,7 @@ export const StudyAllExamStudio: React.FC<StudyAllExamStudioProps> = ({
               value={saefText}
               onChange={(e) => setSaefText(e.target.value)}
               dir="auto"
-              placeholder={`EXAM: اختبار بايثون السريع\nSUBJECT: البرمجة\nQUESTION: ما ناتج print(2 ** 3)؟\nOPTION: 6\nOPTION: 8\nOPTION: 9\nANSWER: 2\nEXPLANATION: العامل ** يعني الأس في لغة بايثون.\nEND_QUESTION`}
+              placeholder={`EXAM: اختبار قواعد اللغة الإنجليزية\nSUBJECT: اللغة الإنجليزية\nQUESTION: She ___ to school every morning.\nOPTION: go\nOPTION: goes\nOPTION: going\nOPTION: gone\nANSWER: 2\nEXPLANATION: مع الفاعل المفرد الغائب She في المضارع البسيط نضيف للفعل s/es.\nEND_QUESTION`}
               className="w-full p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-primary)] leading-relaxed"
             />
             <div className="flex justify-end gap-2">

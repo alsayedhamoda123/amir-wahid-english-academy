@@ -12,10 +12,29 @@ export interface FeatureFlags {
   groups: boolean;
   announcements: boolean;
   manualPayments: boolean;
-  codingLab: boolean;
+  codingLab: boolean; // يُستخدم الآن كميزة "مختبر النطق والقواعد الصوتية"
   certificates: boolean;
   themeSwitcher: boolean;
   analytics: boolean;
+}
+
+export interface DailyEnglishCard {
+  word: string;
+  ipa: string;
+  partOfSpeech: string;
+  arabicMeaning: string;
+  example: string;
+  exampleTranslation: string;
+  tip: string;
+}
+
+export interface GradeDefinition {
+  id: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+  badgeColor: string;
+  stage?: 'primary' | 'prep' | 'secondary';
 }
 
 export interface SiteConfig {
@@ -41,6 +60,7 @@ export interface SiteConfig {
     avatarUrl: string;
     coverUrl?: string;
     codePreviewSnippet: string;
+    dailyEnglishCards: DailyEnglishCard[];
   };
   security: {
     teacherPasscodeHash: string;
@@ -115,13 +135,7 @@ export interface SiteConfig {
     phone: string;
     supportHours: string;
   };
-  grades: Array<{
-    id: string;
-    title: string;
-    shortTitle: string;
-    description: string;
-    badgeColor: string;
-  }>;
+  grades: GradeDefinition[];
   copy: {
     hero: {
       badge: string;
@@ -174,246 +188,367 @@ export const defaultFeatureFlags: FeatureFlags = {
   analytics: true,
 };
 
+export const defaultDailyEnglishCards: DailyEnglishCard[] = [
+  {
+    word: 'Fluency',
+    ipa: '/ˈfluː.ən.si/',
+    partOfSpeech: 'noun',
+    arabicMeaning: 'الطلاقة اللغوية',
+    example: 'Daily practice is the fastest key to English fluency.',
+    exampleTranslation: 'الممارسة اليومية هي أسرع مفتاح للطلاقة في اللغة الإنجليزية.',
+    tip: 'الصفة منها: fluent · والظرف: fluently',
+  },
+  {
+    word: 'Achieve',
+    ipa: '/əˈtʃiːv/',
+    partOfSpeech: 'verb',
+    arabicMeaning: 'يُحقق / يُنجز',
+    example: 'Hard work helps you achieve your highest exam scores.',
+    exampleTranslation: 'العمل الجاد يساعدك على تحقيق أعلى درجات الامتحان.',
+    tip: 'الاسم منها: achievement (إنجاز) · متلازمة: achieve a goal',
+  },
+  {
+    word: 'Break the ice',
+    ipa: '/breɪk ðiː aɪs/',
+    partOfSpeech: 'idiom',
+    arabicMeaning: 'يكسر حاجز الجمود / يبدأ التعارف',
+    example: 'Mr. Anir started the class with a fun game to break the ice.',
+    exampleTranslation: 'بدأ المستر أنير الحصة بلعبة ممتعة لكسر حاجز الجمود.',
+    tip: 'تعبير اصطلاحي شائع جداً في المحادثة وامتحانات الثانوية.',
+  },
+  {
+    word: 'Resilient',
+    ipa: '/rɪˈzɪl.jənt/',
+    partOfSpeech: 'adj',
+    arabicMeaning: 'مرن / قادر على التكيف والتعافي',
+    example: 'Resilient learners turn every mistake into a step forward.',
+    exampleTranslation: 'المتعلمون المرنون يحوّلون كل خطأ إلى خطوة للأمام.',
+    tip: 'مرادفات: adaptable, strong · العكس: fragile',
+  },
+  {
+    word: 'Expand',
+    ipa: '/ɪkˈspænd/',
+    partOfSpeech: 'verb',
+    arabicMeaning: 'يوسّع / ينمّي',
+    example: 'Reading short stories will expand your vocabulary naturally.',
+    exampleTranslation: 'قراءة القصص القصيرة توسّع حصيلتك اللغوية بشكل طبيعي.',
+    tip: 'انتبه للفرق بين expand (يتوسع) و expend (ينفق/يبذل).',
+  },
+];
+
 export const defaultSiteConfig: SiteConfig = {
   operationMode: 'offline',
   theme: {
-    activeThemeId: 'midnight-indigo',
+    activeThemeId: 'emerald-academy',
   },
   featureFlags: { ...defaultFeatureFlags },
   teacher: {
-    name: "البشمهندس السيد حموده",
-    shortName: "السيد حموده",
-    honorific: "البشمهندس",
-    title: "مدرس البرمجة والذكاء الاصطناعي",
-    subject: "البرمجة",
-    tagline: "نفهم منطق الكود.. نبني تطبيقات المستقبل",
-    bio: "متخصص في تدريس علوم الحاسب والبرمجة والذكاء الاصطناعي لطلاب المرحلة الثانوية المصرية بأسلوب تطبيقي يربط المنهج الدراسي بسوق العمل الحديث ومهارات حل المشكلات.",
-    experienceYears: 8,
-    studentsCount: 12400,
-    coursesCount: 9,
+    name: 'المستر أنير وحيد',
+    shortName: 'أنير وحيد',
+    honorific: 'المستر',
+    title: 'مدرس اللغة الإنجليزية',
+    subject: 'اللغة الإنجليزية',
+    tagline: 'أتقن الإنجليزية بثقة.. من التأسيس للتفوق في الامتحان',
+    bio: 'متخصص في تدريس اللغة الإنجليزية للمناهج المصرية من الصف الأول الابتدائي حتى الثالث الثانوي بأسلوب تفاعلي يجمع بين التأسيس الصوتي، فهم القواعد بلا حفظ، مهارات القراءة والكتابة، والتدريب المكثف على امتحانات الوزارة.',
+    experienceYears: 10,
+    studentsCount: 15800,
+    coursesCount: 12,
     rating: 4.98,
-    successRate: 99.4,
-    avatarUrl: "/assets/aistudio/file_00000000e68c8246a0ea3cad014bffed_fbacb7d3.png",
-    codePreviewSnippet: `def build_future(student):\n    skills = ["Python", "AI", "Problem Solving"]\n    for skill in skills:\n        student.learn(skill)\n    return "جاهز للتفوق 🚀"`,
+    successRate: 99.6,
+    avatarUrl: '/assets/english/academy-emblem.jpg',
+    coverUrl: '/assets/english/hero-english-academy.jpg',
+    codePreviewSnippet: 'Fluency = Vocabulary + Grammar + Daily Practice',
+    dailyEnglishCards: defaultDailyEnglishCards,
   },
   security: {
-    teacherPasscodeHash: "",
-    codePrefix: "HM",
-    adminPortalLabel: "بوابة الإدارة",
+    teacherPasscodeHash: '',
+    codePrefix: 'AW',
+    adminPortalLabel: 'بوابة الإدارة',
   },
   brand: {
-    name: "أكاديمية البشمهندس السيد حموده",
-    shortName: "HamoudaDev",
-    slogan: "منصتك الاحترافية لتعلم البرمجة والذكاء الاصطناعي للثانوية العامة",
-    logoText: "السيد حموده",
-    logoIcon: "Terminal",
-    footerNote: "منصة تعليمية متخصصة لتدريس البرمجة والذكاء الاصطناعي للمرحلة الثانوية",
+    name: 'أكاديمية المستر أنير وحيد للغة الإنجليزية',
+    shortName: 'AnirEnglish',
+    slogan: 'منصتك المتكاملة لتعلم اللغة الإنجليزية من أولى ابتدائي لتالتة ثانوي',
+    logoText: 'أنير وحيد',
+    logoIcon: 'BookOpen',
+    footerNote: 'منصة متخصصة في تدريس اللغة الإنجليزية لجميع المراحل الدراسية في مصر',
   },
   colors: {
     light: {
-      primary: "#2563EB",
-      primaryHover: "#1D4ED8",
-      secondary: "#7C3AED",
-      accent: "#10B981",
-      background: "#F8FAFC",
-      surface: "#FFFFFF",
-      surfaceHover: "#F1F5F9",
-      border: "#E2E8F0",
-      text: "#090D16",
-      textMuted: "#64748B",
+      primary: '#0E7C5A',
+      primaryHover: '#0A6146',
+      secondary: '#B45309',
+      accent: '#0F766E',
+      background: '#F7FAF8',
+      surface: '#FFFFFF',
+      surfaceHover: '#EFF5F2',
+      border: '#D7E5DE',
+      text: '#0C1F18',
+      textMuted: '#4B6358',
     },
     dark: {
-      primary: "#3B82F6",
-      primaryHover: "#2563EB",
-      secondary: "#8B5CF6",
-      accent: "#10B981",
-      background: "#090D16",
-      surface: "#111827",
-      surfaceHover: "#1E293B",
-      border: "#1E293B",
-      text: "#F8FAFC",
-      textMuted: "#94A3B8",
+      primary: '#34D399',
+      primaryHover: '#10B981',
+      secondary: '#E3B341',
+      accent: '#2DD4BF',
+      background: '#081411',
+      surface: '#0F221D',
+      surfaceHover: '#163029',
+      border: '#1F3F36',
+      text: '#F2FAF7',
+      textMuted: '#99B8AC',
     },
   },
   payments: {
-    currency: "جنيه مصري",
-    currencySymbol: "ج.م",
+    currency: 'جنيه مصري',
+    currencySymbol: 'ج.م',
     vodafoneCash: {
       enabled: true,
-      number: "01208969671",
-      accountName: "البشمهندس السيد حموده",
+      number: '01000000000',
+      accountName: 'المستر أنير وحيد',
       instructions:
-        "حول قيمة الاشتراك إلى رقم المحفظة الموضح أعلاه، ثم أرسل بيانات الطلب عبر واتساب لاستلام كود التفعيل الفوري الخاص بك.",
+        'حول قيمة الاشتراك إلى رقم المحفظة الموضح أعلاه (يمكنك تحديثه من لوحة المدرس)، ثم أرسل رقم الطلب عبر واتساب لاستلام كود التفعيل الفوري.',
     },
     instapay: {
       enabled: true,
-      identifier: "01208969671",
-      accountName: "El-Sayed Hamouda",
+      identifier: 'anirwahid@instapay',
+      accountName: 'Mr. Anir Wahid',
       instructions:
-        "حول لحظياً عبر تطبيق InstaPay إلى الرقم الموضح أعلاه، ثم أرسل رقم الطلب على واتساب لاستلام كود تفعيل الكورس.",
+        'حول لحظياً عبر تطبيق InstaPay إلى العنوان الموضح أعلاه، ثم أرسل رقم الطلب على واتساب لاستلام كود تفعيل الكورس.',
     },
     bankTransfer: {
       enabled: true,
-      bankName: "البنك الأهلي المصري (NBE)",
-      accountNumber: "100200300400500",
-      iban: "EG38000300100200300400500",
-      holderName: "السيد حموده",
+      bankName: 'البنك الأهلي المصري (NBE)',
+      accountNumber: '000000000000000',
+      iban: 'EG0000000000000000000000000',
+      holderName: 'أنير وحيد',
       instructions:
-        "عند التحويل البنكي يرجى الاحتفاظ برقم المرجع وإرساله مع رقم الطلب لاستلام كود التفعيل.",
+        'عند التحويل البنكي يرجى الاحتفاظ برقم المرجع وإرساله مع رقم الطلب لاستلام كود التفعيل.',
     },
   },
   contact: {
-    whatsapp: "+201208969671",
+    whatsapp: '+201000000000',
     whatsappDirectUrl:
-      "https://wa.me/201208969671?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%A8%D8%B4%D9%85%D9%87%D9%86%D8%AF%D8%B3%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%83%D9%88%D8%B1%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A8%D8%B1%D9%85%D8%AC%D8%A9",
-    telegram: "https://t.me/+201208969671",
-    youtube: "https://youtube.com",
-    facebook: "https://facebook.com",
-    email: "contact@hamoudadev.com",
-    phone: "+201208969671",
-    supportHours: "يومياً من 10 صباحاً حتى 11 مساءً",
+      'https://wa.me/201000000000?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%B3%D8%AA%D8%B1%20%D8%A3%D9%86%D9%8A%D8%B1%20%D9%88%D8%AD%D9%8A%D8%AF%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%83%D9%88%D8%B1%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%A5%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A%D8%A9',
+    telegram: 'https://t.me/+201000000000',
+    youtube: 'https://youtube.com',
+    facebook: 'https://facebook.com',
+    email: 'contact@anirenglish.eg',
+    phone: '+201000000000',
+    supportHours: 'يومياً من 10 صباحاً حتى 11 مساءً',
   },
   grades: [
     {
-      id: "all",
-      title: "جميع المراحل",
-      shortTitle: "الكل",
-      description: "كافة المسارات والكورسات الدراسية المتاحة",
-      badgeColor: "blue",
+      id: 'all',
+      title: 'جميع الصفوف',
+      shortTitle: 'الكل',
+      description: 'كافة الـ 12 كورساً من الصف الأول الابتدائي إلى الثالث الثانوي',
+      badgeColor: 'emerald',
+    },
+    // المرحلة الابتدائية
+    {
+      id: 'prim1',
+      title: 'الصف الأول الابتدائي',
+      shortTitle: '1 ابتدائي',
+      description: 'تأسيس الحروف والأصوات (Phonics) والتحيات والألوان والعائلة والأرقام',
+      badgeColor: 'emerald',
+      stage: 'primary',
     },
     {
-      id: "sec1",
-      title: "الصف الأول الثانوي",
-      shortTitle: "أولى ثانوي",
-      description: "أساسيات البرمجة بلغة بايثون والتفكير المنطقي والذكاء الاصطناعي",
-      badgeColor: "blue",
+      id: 'prim2',
+      title: 'الصف الثاني الابتدائي',
+      shortTitle: '2 ابتدائي',
+      description: 'الأصوات الطويلة والمركبة، الفصل والمنزل، البيئة والأهرامات والرياضة',
+      badgeColor: 'emerald',
+      stage: 'primary',
     },
     {
-      id: "sec2",
-      title: "الصف الثاني الثانوي",
-      shortTitle: "تانية ثانوي",
-      description: "هياكل البيانات، البرمجة الكائنية OOP، وتطوير تطبيقات الويب",
-      badgeColor: "purple",
+      id: 'prim3',
+      title: 'الصف الثالث الابتدائي',
+      shortTitle: '3 ابتدائي',
+      description: 'المحادثات اليومية، القصص القصيرة، الصحة والأمان والتكنولوجيا',
+      badgeColor: 'emerald',
+      stage: 'primary',
     },
     {
-      id: "sec3",
-      title: "المراجعات النهائية وبنوك الأسئلة",
-      shortTitle: "مراجعات وامتحانات",
-      description: "معسكرات المراجعة الشاملة وحل نماذج امتحانات الوزارة والتابلت",
-      badgeColor: "emerald",
+      id: 'prim4',
+      title: 'الصف الرابع الابتدائي',
+      shortTitle: '4 ابتدائي',
+      description: 'الحواس الخمس، المجتمع المصري، الكتابة الوظيفية والصفات والمقارنة',
+      badgeColor: 'emerald',
+      stage: 'primary',
     },
     {
-      id: "general",
-      title: "تأسيس البرمجة والذكاء الاصطناعي",
-      shortTitle: "مسار التأسيس",
-      description: "تأسيس شامل من الصفر في كتابة الكود وبناء المشاريع العملية",
-      badgeColor: "indigo",
+      id: 'prim5',
+      title: 'الصف الخامس الابتدائي',
+      shortTitle: '5 ابتدائي',
+      description: 'الهوايات، الصحة، الطقس، المجموعة الشمسية، وكتابة الفقرات والتقارير',
+      badgeColor: 'emerald',
+      stage: 'primary',
+    },
+    {
+      id: 'prim6',
+      title: 'الصف السادس الابتدائي',
+      shortTitle: '6 ابتدائي',
+      description: 'أماكن مصر المدهشة، الموارد الطبيعية، السيرة الذاتية، والإبداع والامتحانات',
+      badgeColor: 'emerald',
+      stage: 'primary',
+    },
+    // المرحلة الإعدادية
+    {
+      id: 'prep1',
+      title: 'الصف الأول الإعدادي',
+      shortTitle: '1 إعدادي',
+      description: 'الحياة الرقمية، القدوة، الحضارة المصرية، الإيميل والمحادثات اليومية',
+      badgeColor: 'teal',
+      stage: 'prep',
+    },
+    {
+      id: 'prep2',
+      title: 'الصف الثاني الإعدادي',
+      shortTitle: '2 إعدادي',
+      description: 'جيل ألفا، البصمة الرقمية، مواجهة التحديات، الفنون، والجمل الشرطية',
+      badgeColor: 'teal',
+      stage: 'prep',
+    },
+    {
+      id: 'prep3',
+      title: 'الصف الثالث الإعدادي',
+      shortTitle: '3 إعدادي',
+      description: 'الشهادة الإعدادية: الهوية، الذكاء الاصطناعي، القصص، الرياضة والمراجعات',
+      badgeColor: 'teal',
+      stage: 'prep',
+    },
+    // المرحلة الثانوية
+    {
+      id: 'sec1',
+      title: 'الصف الأول الثانوي',
+      shortTitle: '1 ثانوي',
+      description: 'التراث المصري، العمل التطوعي، كتابة المقال والـ CV ورواية The Old Man and the Sea',
+      badgeColor: 'amber',
+      stage: 'secondary',
+    },
+    {
+      id: 'sec2',
+      title: 'الصف الثاني الثانوي',
+      shortTitle: '2 ثانوي',
+      description: 'التنمية المستدامة، الإعلام، المهارات الحياتية ورواية Around the World in 80 Days',
+      badgeColor: 'amber',
+      stage: 'secondary',
+    },
+    {
+      id: 'sec3',
+      title: 'الصف الثالث الثانوي',
+      shortTitle: '3 ثانوي',
+      description: 'الثانوية العامة كاملة: الـ 12 وحدة ورواية The Count of Monte Cristo وامتحانات شاملة',
+      badgeColor: 'amber',
+      stage: 'secondary',
     },
   ],
   copy: {
     hero: {
-      badge: "دفعة 2026 · منهج البرمجة والذكاء الاصطناعي الجديد",
-      title: "اتعلم البرمجة صح مع",
-      highlight: "البشمهندس السيد حموده",
+      badge: 'المنهج المصري 2025/2026 · من 1 ابتدائي حتى 3 ثانوي',
+      title: 'اتقن الإنجليزية صح مع',
+      highlight: 'المستر أنير وحيد',
       subtitle:
-        "منصة تعليمية تقنية مصممة لطلاب المرحلة الثانوية: تصفح وجرب الحصص المجانية فوراً بدون تعقيد، وفعل اشتراكك بكود فوري لتبدأ رحلة التفوق.",
-      primaryCta: "تصفح الكورسات المتاحة",
-      secondaryCta: "تواصل واتساب مباشر",
-      activateCodeCta: "معاك كود تفعيل؟ فعّل كورسـك الآن",
+        'أكاديمية لغوية متكاملة تضم 12 كورساً هرمياً منظماً (وحدات ← دروس ← صفحات شرح وتدريبات) مع نطق صوتي تفاعلي، قواعد مبسطة، وروايات الثانوية العامة.',
+      primaryCta: 'استكشف الـ 12 كورساً',
+      secondaryCta: 'تواصل واتساب مباشر',
+      activateCodeCta: 'معاك كود تفعيل؟ فعّل كورسـك',
     },
     whyUs: [
       {
-        id: "1",
-        title: "تطبيق عملي بمحرر أكواد مدمج",
+        id: '1',
+        title: 'نطق صوتي تفاعلي ومفردات منظمة',
         description:
-          "اكتب وجرب كود Python و JavaScript مباشرة داخل الدرس بدون تعقيد أو تثبيت برامج خارجية.",
-        icon: "Code2",
-        metric: "تنفيذ فوري للكود",
+          'استمع لنطق الكلمات والتعبيرات الإنجليزية بلهجة بريطانية أو أمريكية مباشرة داخل المنصة مع جداول المعاني والأمثلة والمترادفات.',
+        icon: 'Headphones',
+        metric: 'UK / US Audio',
       },
       {
-        id: "2",
-        title: "امتحانات إلكترونية وتصحيح تلقائي",
+        id: '2',
+        title: 'شرح هرمي ذكي: وحدة ← درس ← صفحات',
         description:
-          "اختبارات دورية بوقت محدد على كل وحدة مع ظهور النتيجة والتفسير العلمي لكل سؤال فوراً.",
-        icon: "FileCheck2",
-        metric: "بنك أسئلة محدث",
+          'كل درس مقسم إلى 4 صفحات مركّزة: مفردات، شرح قواعد/صوتيات، قراءة ومحادثة وكتابة، ثم كويز تفاعلي بتصحيح وشرح فوري.',
+        icon: 'BookOpen',
+        metric: '12 كورساً كاملاً',
       },
       {
-        id: "3",
-        title: "تفعيل فوري بأكواد ذكية بدون تعقيد",
+        id: '3',
+        title: 'امتحانات شاملة على نظام الوزارة',
         description:
-          "تصفح الحصص المجانية مباشرة، وعند الاشتراك استلم كود التفعيل الخاص بك لفتح الكورس بضغطة زر.",
-        icon: "Smartphone",
-        metric: "كود تفعيل فوري",
+          'بنك أسئلة محدّث وامتحان إلكتروني مستقل لكل صف من الأول الابتدائي إلى الثالث الثانوي مع تفسير كل إجابة بالعربية.',
+        icon: 'FileCheck2',
+        metric: 'تصحيح تلقائي',
       },
     ],
     testimonials: [
       {
-        id: "1",
-        studentName: "زياد طارق المنشاوي",
-        grade: "أولى ثانوي",
+        id: '1',
+        studentName: 'سلمى أحمد عبد الرحمن',
+        grade: 'تالتة ثانوي',
         quote:
-          "شرح البشمهندس السيد حموده خلاني أفهم البرمجة من أول حصة وأحل مسائل الكود لوحدي من غير حفظ.",
-        score: "الدرجة النهائية",
-        school: "إدارة شرق التعليمية",
+          'طريقة المستر أنير وحيد في تقسيم كل درس لصفحات كلمات وجرامر وقراءة ثم كويز فوري خلتني أراجع المنهج كامل وأقفل الامتحان بثقة.',
+        score: '49.5 / 50',
+        school: 'الثانوية العامة',
       },
       {
-        id: "2",
-        studentName: "مريم وائل عبد العزيز",
-        grade: "تانية ثانوي",
+        id: '2',
+        studentName: 'يوسف محمود الشريف',
+        grade: 'تالتة إعدادي',
         quote:
-          "المنصة منظمة جداً والمحرر اللي جوه الموقع خلاني أطبق ورا البشمهندس خطوة بخطوة من الموبايل.",
-        score: "99% في الاختبار الشامل",
-        school: "مدرسة المتفوقين",
+          'أول مرة أفهم القواعد والمحادثات من غير حفظ، وخاصية النطق الصوتي جوه المنصة حسّنت نطقي جداً.',
+        score: 'الدرجة النهائية',
+        school: 'الشهادة الإعدادية',
       },
       {
-        id: "3",
-        studentName: "عبد الله سامح نصار",
-        grade: "أولى ثانوي",
+        id: '3',
+        studentName: 'ولية أمر — فريدة كريم',
+        grade: 'رابعة ابتدائي',
         quote:
-          "استلمت كود التفعيل على الواتساب ودخلت الكورس في ثانية من غير تعقيد إيميلات وباسوردات.",
-        score: "المركز الأول",
-        school: "مدرسة اللغات الرسمية",
+          'المنصة منظمة جداً ومناسبة للأولاد الصغيرين، بنتي بتذاكر الدرس صفحة صفحة وبتستمتع بحل الكويز في آخر كل درس لوحدها.',
+        score: 'ممتازة · 98%',
+        school: 'المرحلة الابتدائية',
       },
     ],
     faqs: [
       {
-        id: "1",
-        question: "هل لازم أسجل حساب عشان أتفرج على الحصص المجانية؟",
+        id: '1',
+        question: 'هل تغطي المنصة جميع الصفوف الدراسية في مصر؟',
         answer:
-          "لا إطلاقاً! تقدر تتصفح المنصة وتشغل المحاضرات التجريبية المجانية وتجرب محرر الأكواد فوراً بدون تسجيل دخول. التسجيل وتفعيل الكود بيكون فقط لما تقرر تشترك في الكورس الكامل.",
+          'نعم! تحتوي المنصة على 12 كورساً كاملاً تغطي المنهج المصري 2025/2026 من الصف الأول الابتدائي حتى الصف الثالث الثانوي (ابتدائي 6 كورسات + إعدادي 3 كورسات + ثانوي 3 كورسات شاملة الروايات المقررة).',
       },
       {
-        id: "2",
-        question: "إزاي أشترك في الكورس وأستلم كود التفعيل؟",
+        id: '2',
+        question: 'كيف يعمل تقسيم كل درس داخل الكورس؟',
         answer:
-          "اضغط على 'اشترك الآن' في أي كورس، هيظهرلك رقم طلب خاص بيك وتفاصيل التحويل (فودافون كاش أو إنستاباي)، اضغط على زر إرسال الطلب لواتساب البشمهندس وهتستلم كود التفعيل الخاص بيك فوراً.",
+          'يتبع كل كورس تسلسلاً هرمياً واضحاً: وحدات (Units) ← دروس (Lessons) ← 4 صفحات داخل كل درس: الصفحة الأولى للمفردات والنطق، الثانية لشرح القواعد أو الصوتيات، الثالثة للقراءة والمحادثة أو الكتابة، والرابعة لتدريبات تفاعلية بتصحيح تلقائي فوري.',
       },
       {
-        id: "3",
-        question: "لو معايا كود تفعيل من البشمهندس أو السنتر، أفعله إزاي؟",
+        id: '3',
+        question: 'هل يمكنني تجربة الدروس قبل الاشتراك؟',
         answer:
-          "اضغط على زر 'تفعيل كود / دخولي' في أعلى المنصة، اكتب اسمك ورقم موبايلك وكود التفعيل، وهيتفتحلك الكورس فوراً على جهازك.",
+          'نعم بالتأكيد! الدرس الأول في كل كورس متاح كحصة تجريبية مجانية بالكامل لتتأكد من جودة الشرح والأسئلة والنطق الصوتي قبل التفعيل.',
       },
       {
-        id: "4",
-        question: "هل أقدر أذاكر وأطبق الكود من الموبايل أو التابلت؟",
+        id: '4',
+        question: 'إزاي أشترك في كورس أو أفعّل كود التفعيل الخاص بي؟',
         answer:
-          "نعم 100%! المنصة مصممة خصيصاً لتعمل بكفاءة عالية على الموبايل والتابلت والكمبيوتر، ومحرر الأكواد يعمل مباشرة داخل المتصفح.",
+          'اضغط على "اشترك الآن" في الكورس المطلوب لتظهر لك تفاصيل الدفع ورقم الطلب، أو اضغط على "تفعيل كود" وأدخل الكود الذي استلمته من المستر أنير وحيد ليفتح الكورس فوراً.',
       },
     ],
     ctaBanner: {
-      badge: "انضم لأوائل البرمجة والذكاء الاصطناعي",
-      title: "ابدأ رحلتك الآن مع البشمهندس السيد حموده",
+      badge: 'رحلتك نحو الدرجة النهائية في اللغة الإنجليزية',
+      title: 'ابدأ التعلم الآن مع المستر أنير وحيد',
       subtitle:
-        "احجز مكانك في كورسات الترم الحالي واستلم كود التفعيل الفوري الخاص بك عبر الواتساب.",
-      primaryBtn: "استكشف الكورسات المتاحة",
-      secondaryBtn: "تحدث معنا عبر واتساب",
+        'اختر صفك الدراسي من الابتدائي حتى الثالث الثانوي، جرّب الحصة المجانية، وفعّل كورسـك في ثوانٍ.',
+      primaryBtn: 'تصفح الـ 12 كورساً',
+      secondaryBtn: 'تواصل عبر واتساب',
     },
   },
 };
 
-const CONFIG_STORAGE_KEY = 'educode_site_config_v3';
+const CONFIG_STORAGE_KEY = 'anir_english_site_config_v1';
 
 function loadInitialConfig(): SiteConfig {
   try {
@@ -429,7 +564,20 @@ function loadInitialConfig(): SiteConfig {
           customOverrides: parsed.theme?.customOverrides || undefined,
         },
         featureFlags: { ...defaultFeatureFlags, ...(parsed.featureFlags || {}) },
-        teacher: { ...defaultSiteConfig.teacher, ...(parsed.teacher || {}) },
+        teacher: {
+          ...defaultSiteConfig.teacher,
+          ...(parsed.teacher || {}),
+          avatarUrl:
+            !parsed.teacher?.avatarUrl ||
+            parsed.teacher.avatarUrl === '/assets/english/teacher-emblem.jpg'
+              ? defaultSiteConfig.teacher.avatarUrl
+              : parsed.teacher.avatarUrl,
+          dailyEnglishCards:
+            Array.isArray(parsed.teacher?.dailyEnglishCards) &&
+            parsed.teacher.dailyEnglishCards.length > 0
+              ? parsed.teacher.dailyEnglishCards
+              : defaultDailyEnglishCards,
+        },
         security: {
           teacherPasscodeHash:
             typeof parsed.security?.teacherPasscodeHash === 'string'
@@ -446,6 +594,10 @@ function loadInitialConfig(): SiteConfig {
         },
         payments: { ...defaultSiteConfig.payments, ...(parsed.payments || {}) },
         contact: { ...defaultSiteConfig.contact, ...(parsed.contact || {}) },
+        grades:
+          Array.isArray(parsed.grades) && parsed.grades.length > 0
+            ? parsed.grades
+            : defaultSiteConfig.grades,
         copy: { ...defaultSiteConfig.copy, ...(parsed.copy || {}) },
       };
     }

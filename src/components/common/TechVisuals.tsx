@@ -4,14 +4,14 @@
  */
 
 import React, { useRef, useState } from 'react';
-import { Code2 } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 
 export const ASSETS_3D = {
-  heroSculpture: '/assets/3d/hero-code-sculpture.jpg',
-  coursesWorkspace: '/assets/3d/courses-workspace-3d.jpg',
-  learningProgress: '/assets/3d/learning-progress-3d.jpg',
-  teacherAiCore: '/assets/3d/teacher-ai-core-3d.jpg',
-  faqKnowledge: '/assets/3d/faq-knowledge-3d.jpg',
+  heroSculpture: '/assets/english/hero-english-academy.jpg',
+  coursesWorkspace: '/assets/english/cover-secondary-english.jpg',
+  learningProgress: '/assets/english/cover-prep-english.jpg',
+  teacherAiCore: '/assets/english/academy-emblem.jpg',
+  faqKnowledge: '/assets/english/cover-primary-english.jpg',
 } as const;
 
 interface PerspectiveCardProps {
@@ -104,8 +104,8 @@ export const ShowcaseImage3D: React.FC<ShowcaseImage3DProps> = ({
         role="img"
         aria-label={alt}
       >
-        <div className="flex flex-col items-center gap-2 text-blue-300/70">
-          <Code2 className="w-10 h-10" />
+        <div className="flex flex-col items-center gap-2 text-emerald-300/70">
+          <BookOpen className="w-10 h-10" />
         </div>
       </div>
     );

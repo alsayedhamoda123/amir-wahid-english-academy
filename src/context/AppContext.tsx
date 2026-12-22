@@ -17,6 +17,7 @@ import {
   Announcement,
 } from '../types';
 import { storage } from '../services/storage';
+import { seedEnglishPlatformIfNeeded } from '../data/englishCurriculum/seedEnglishPlatform';
 import { siteConfig, updateSiteConfig, FeatureFlags } from '../config/site';
 import {
   ThemePack,
@@ -106,10 +107,10 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const THEME_STORAGE_KEY = 'educode_theme_v2';
-const ACTIVE_THEME_ID_KEY = 'educode_active_theme_id_v1';
-const LAST_DARK_THEME_KEY = 'educode_last_dark_theme_v1';
-const LAST_LIGHT_THEME_KEY = 'educode_last_light_theme_v1';
+const THEME_STORAGE_KEY = 'anir_theme_v1';
+const ACTIVE_THEME_ID_KEY = 'anir_active_theme_id_v1';
+const LAST_DARK_THEME_KEY = 'anir_last_dark_theme_v1';
+const LAST_LIGHT_THEME_KEY = 'anir_last_light_theme_v1';
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [role, setRoleState] = useState<UserRole>('guest');
@@ -233,6 +234,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, [activeTheme, themeOverrides, configVersion]);
 
   useEffect(() => {
+    seedEnglishPlatformIfNeeded();
     refreshCourses();
     refreshQuizzes();
     refreshStudents();

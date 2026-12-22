@@ -1,7 +1,7 @@
 /**
  * @file HomeView.tsx
- * الصفحة الرئيسية الحديثة بترتيب Academy Landing Page النظيف
- * متوافقة 100% مع جميع الـ 100 ثيم (داكن، فاتح، ناعم، حاد، زجاجي، بروتاليست، تحريري، كبسولي).
+ * الصفحة الرئيسية لأكاديمية المستر أنير وحيد للغة الإنجليزية
+ * تعرض: الواجهة الرئيسية + المراحل الثلاث + المميزات + أحدث الكورسات + خطوات البدء + آراء الطلاب + CTA.
  */
 
 import React from 'react';
@@ -11,18 +11,18 @@ import { CourseCatalog } from './CourseCatalog';
 import { siteConfig } from '../../config/site';
 import { useApp } from '../../context/AppContext';
 import {
-  Code2,
+  Headphones,
   FileCheck2,
-  Smartphone,
+  BookOpen,
   Star,
   ArrowLeft,
   ExternalLink,
   Quote,
   KeyRound,
   Trophy,
-  BookOpen,
-  Terminal,
   Palette,
+  GraduationCap,
+  Layers,
 } from 'lucide-react';
 
 export const HomeView: React.FC = () => {
@@ -30,56 +30,152 @@ export const HomeView: React.FC = () => {
 
   const renderIcon = (iconName: string) => {
     switch (iconName) {
-      case 'Code2':
-        return <Code2 className="w-5 h-5 text-[var(--th-primary)]" />;
+      case 'Headphones':
+        return <Headphones className="w-5 h-5 text-[var(--th-primary)]" />;
       case 'FileCheck2':
         return <FileCheck2 className="w-5 h-5 text-[var(--th-secondary)]" />;
       default:
-        return <Smartphone className="w-5 h-5" style={{ color: 'var(--th-success)' }} />;
+        return <BookOpen className="w-5 h-5" style={{ color: 'var(--th-success)' }} />;
     }
   };
+
+  const stages = [
+    {
+      id: 'primary',
+      title: 'المرحلة الابتدائية',
+      enTitle: 'Primary Stage · G1–G6',
+      desc: 'تأسيس الحروف والأصوات (Phonics)، الكلمات اليومية، القواعد الأساسية، والقصص القصيرة.',
+      count: '6 كورسات',
+      cover: '/assets/english/cover-primary-english.jpg',
+    },
+    {
+      id: 'prep',
+      title: 'المرحلة الإعدادية',
+      enTitle: 'Preparatory · Prep 1–3',
+      desc: 'تطوير المحادثة، القواعد المتوسطة، كتابة الإيميل والفقرة، وتأهيل الشهادة الإعدادية.',
+      count: '3 كورسات',
+      cover: '/assets/english/cover-prep-english.jpg',
+    },
+    {
+      id: 'secondary',
+      title: 'المرحلة الثانوية',
+      enTitle: 'Secondary · Sec 1–3',
+      desc: 'تغطية شاملة لوحدات المنهج الجديد، القواعد المتقدمة، المقالات، والروايات المقررة.',
+      count: '3 كورسات',
+      cover: '/assets/english/cover-secondary-english.jpg',
+    },
+  ];
 
   const journeySteps = [
     {
       step: '01',
-      title: 'اختر مسارك',
-      desc: 'تصفح الكورسات والحصص المجانية فوراً بدون تسجيل.',
-      icon: BookOpen,
+      title: 'اختر صفك الدراسي',
+      desc: 'تصفح 12 كورساً من أولى ابتدائي حتى تالتة ثانوي وجرّب أول درس مجاناً.',
+      icon: GraduationCap,
     },
     {
       step: '02',
-      title: 'فعّل بالكود',
-      desc: 'استلم كود التفعيل وافتح الكورس خلال ثوانٍ.',
+      title: 'فعّل كود الكورس',
+      desc: 'استلم كود التفعيل الخاص بك وافتح وحدات الصف بالكامل خلال ثوانٍ.',
       icon: KeyRound,
     },
     {
       step: '03',
-      title: 'طبّق عملياً',
-      desc: 'اكتب وجرّب الكود مباشرة داخل كل درس.',
-      icon: Terminal,
+      title: 'ذاكر صفحة بصفحة',
+      desc: 'مفردات بالنطق الصوتي ← شرح القاعدة ← قراءة وكتابة ← كويز تفاعلي.',
+      icon: Layers,
     },
     {
       step: '04',
       title: 'اختبر وتفوق',
-      desc: 'امتحانات إلكترونية وتصحيح فوري لنتائجك.',
+      desc: 'امتحان إلكتروني شامل لكل صف مع تصحيح تلقائي وشرح كل إجابة.',
       icon: Trophy,
     },
   ];
 
   return (
     <div className="space-y-10 sm:space-y-14 pb-20 lg:pb-16">
-      {/* 1. الواجهة الرئيسية + الإحصائيات */}
+      {/* 1. الواجهة الرئيسية + بطاقة كلمة اليوم + الإحصائيات */}
       <Hero />
 
-      {/* 2. لماذا هذه المنصة؟ (3 بطاقات نظيفة مطابقة للمرجع) */}
+      {/* 2. المراحل الدراسية الثلاث */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-right space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--th-text)] leading-[1.4]">
+              المراحل الدراسية (12 صفاً كاملاً)
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--th-text-muted)]">
+              منهج اللغة الإنجليزية المصري المحدّث 2025/2026 مقسّم بدقة حسب كل مرحلة وسنة دراسية.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigateTo('courses')}
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[var(--th-primary)] hover:underline shrink-0 self-start sm:self-auto"
+          >
+            <span>تصفح جميع الكورسات</span>
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          {stages.map((st, idx) => (
+            <motion.button
+              key={st.id}
+              type="button"
+              onClick={() => navigateTo('courses')}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.3, delay: idx * 0.06 }}
+              className="th-card group overflow-hidden text-right flex flex-col hover:-translate-y-1"
+            >
+              <div className="relative aspect-[16/9] overflow-hidden bg-emerald-950">
+                <img
+                  src={st.cover}
+                  alt={st.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                <div className="absolute bottom-3 inset-x-4 flex items-end justify-between text-white">
+                  <div>
+                    <div className="text-[11px] font-bold text-white/85 font-en" dir="ltr">
+                      {st.enTitle}
+                    </div>
+                    <div className="text-lg font-black">{st.title}</div>
+                  </div>
+                  <span
+                    className="px-2.5 py-1 text-[11px] font-black rounded-lg shrink-0"
+                    style={{ backgroundColor: 'var(--th-primary)', color: 'var(--th-on-primary)' }}
+                  >
+                    {st.count}
+                  </span>
+                </div>
+              </div>
+              <div className="p-4 sm:p-5 space-y-2">
+                <p className="text-xs sm:text-sm text-[var(--th-text-muted)] leading-relaxed">
+                  {st.desc}
+                </p>
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--th-primary)]">
+                  <span>استعرض كورسات المرحلة</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </span>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. لماذا أكاديمية المستر أنير وحيد؟ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-right space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--th-text)] leading-[1.45]">
-              لماذا هذه المنصة؟
+              لماذا أكاديمية {siteConfig.teacher.shortName}؟
             </h2>
             <p className="text-xs sm:text-sm text-[var(--th-text-muted)]">
-              تجربة تعلم عربية سريعة ومنظمة ومصممة للعمل بكفاءة عالية على الموبايل والتابلت.
+              تجربة تعلم إنجليزية منظمة تجمع بين التأسيس الصوتي المتقن، فهم القواعد، والامتحانات الإلكترونية.
             </p>
           </div>
           {featureFlags.themeSwitcher && (
@@ -132,17 +228,17 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. أحدث الكورسات */}
-      {featureFlags.courses && <CourseCatalog limit={3} compactMode={true} />}
+      {/* 4. أحدث الكورسات */}
+      {featureFlags.courses && <CourseCatalog limit={6} compactMode={true} />}
 
-      {/* 4. رحلة الطالب في 4 خطوات */}
+      {/* 5. رحلة الطالب في 4 خطوات */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-right space-y-6">
         <div className="space-y-1">
           <h2 className="text-xl sm:text-2xl font-black text-[var(--th-text)]">
-            كيف تبدأ خلال دقيقة؟
+            كيف تبدأ رحلتك خلال دقيقة؟
           </h2>
           <p className="text-xs sm:text-sm text-[var(--th-text-muted)]">
-            أربع خطوات واضحة بدون إيميلات معقدة أو كلمات مرور كثيرة.
+            أربع خطوات واضحة ومناسبة لجميع الأعمار من الابتدائي حتى الثانوي.
           </p>
         </div>
 
@@ -167,7 +263,7 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. آراء الطلاب */}
+      {/* 6. آراء الطلاب */}
       <section className="relative overflow-hidden py-12 sm:py-16 bg-[var(--th-surface-variant)] border-y border-[var(--th-outline)] text-right">
         <div
           aria-hidden="true"
@@ -180,7 +276,7 @@ export const HomeView: React.FC = () => {
               آراء ونتائج طلابنا
             </h2>
             <p className="text-xs sm:text-sm text-[var(--th-text-muted)]">
-              تجارب حقيقية لطلاب المرحلة الثانوية المشتركين مع {siteConfig.teacher.name}.
+              تجارب طلاب وأولياء أمور مشتركين مع {siteConfig.teacher.name} في مختلف المراحل.
             </p>
           </div>
 
@@ -225,7 +321,7 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. CTA Banner متدرج بالثيم النشط (مطابق لمرجع Academy Landing Page) */}
+      {/* 7. CTA Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div
           className="p-6 sm:p-12 lg:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 text-right relative overflow-hidden"

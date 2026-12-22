@@ -76,7 +76,7 @@ export const ContentBlockEditor: React.FC<ContentBlockEditorProps> = ({
   courseGlobalId,
   onCreateOrUpdateQuestion,
   onNotify,
-  subject = 'البرمجة',
+  subject = 'اللغة الإنجليزية',
 }) => {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [fullScreenTextBlockId, setFullScreenTextBlockId] = useState<string | null>(null);

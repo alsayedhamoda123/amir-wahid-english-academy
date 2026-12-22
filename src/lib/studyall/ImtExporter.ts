@@ -92,7 +92,7 @@ export async function buildImtExportPayload(
   const dto: AndroidExamExportDTO = {
     globalId: exam.globalId,
     title: exam.title,
-    subject: exam.subject || 'البرمجة',
+    subject: exam.subject || 'اللغة الإنجليزية',
     description: exam.description || '',
     folderName: exam.folderName || null,
     mode: exam.mode === 'PRACTICE' ? 'PRACTICE' : 'EXAM',

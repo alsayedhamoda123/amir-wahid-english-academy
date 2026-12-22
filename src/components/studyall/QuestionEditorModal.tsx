@@ -22,7 +22,7 @@ interface QuestionEditorModalProps {
 
 export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   initialQuestion,
-  subject = 'البرمجة',
+  subject = 'اللغة الإنجليزية',
   onSave,
   onClose,
 }) => {

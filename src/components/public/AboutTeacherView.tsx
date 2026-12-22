@@ -9,14 +9,13 @@ import { siteConfig } from '../../config/site';
 import { useApp } from '../../context/AppContext';
 import {
   CheckCircle2,
-  Terminal,
+  BookOpen,
   Sparkles,
   ExternalLink,
-  Cpu,
-  Code2,
+  Languages,
+  Headphones,
   ArrowLeft,
   FileCheck2,
-  Smartphone,
   Award,
 } from 'lucide-react';
 
@@ -25,12 +24,12 @@ export const AboutTeacherView: React.FC = () => {
 
   const renderWhyIcon = (iconName: string) => {
     switch (iconName) {
-      case 'Code2':
-        return <Code2 className="w-5 h-5 text-[var(--th-primary)]" />;
+      case 'Headphones':
+        return <Headphones className="w-5 h-5 text-[var(--th-primary)]" />;
       case 'FileCheck2':
         return <FileCheck2 className="w-5 h-5 text-[var(--th-secondary)]" />;
       default:
-        return <Smartphone className="w-5 h-5" style={{ color: 'var(--th-success)' }} />;
+        return <BookOpen className="w-5 h-5" style={{ color: 'var(--th-success)' }} />;
     }
   };
 
@@ -57,7 +56,7 @@ export const AboutTeacherView: React.FC = () => {
           className="th-card-lg p-6 sm:p-10 lg:p-12"
         >
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* صورة المدرس */}
+            {/* صورة/شعار المدرس */}
             <div className="md:col-span-5 flex justify-center">
               <div className="relative w-full max-w-[290px]">
                 <div
@@ -65,14 +64,14 @@ export const AboutTeacherView: React.FC = () => {
                   style={{ borderRadius: 'var(--th-radius-lg)' }}
                 >
                   <div
-                    className="relative aspect-[4/4.5] overflow-hidden bg-slate-900"
+                    className="relative aspect-[4/4.5] overflow-hidden bg-emerald-950"
                     style={{ borderRadius: 'var(--th-radius-md)' }}
                   >
                     <img
                       src={siteConfig.teacher.avatarUrl}
                       alt={siteConfig.teacher.name}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-top"
+                      className="w-full h-full object-cover object-center"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
                     <div className="absolute bottom-3 inset-x-3 flex items-center justify-between text-white text-xs font-extrabold">
@@ -90,7 +89,7 @@ export const AboutTeacherView: React.FC = () => {
             {/* السيرة والأرقام */}
             <div className="md:col-span-7 space-y-5 min-w-0">
               <div className="inline-flex items-center gap-2 px-3 py-1 th-surface-variant text-xs font-extrabold text-[var(--th-primary)]">
-                <Terminal className="w-3.5 h-3.5 shrink-0" />
+                <Languages className="w-3.5 h-3.5 shrink-0" />
                 <span>الهوية المهنية والأكاديمية</span>
               </div>
 
@@ -99,7 +98,7 @@ export const AboutTeacherView: React.FC = () => {
                   <span className="hero-name-highlight">{siteConfig.teacher.name}</span>
                 </h1>
                 <h2 className="text-sm sm:text-lg font-extrabold text-[var(--th-primary)]">
-                  {siteConfig.teacher.title}
+                  {siteConfig.teacher.title} · من 1 ابتدائي حتى 3 ثانوي
                 </h2>
               </div>
 
@@ -160,23 +159,23 @@ export const AboutTeacherView: React.FC = () => {
           />
           <div className="relative space-y-3 max-w-2xl min-w-0">
             <div className="inline-flex items-center gap-2 text-xs font-black opacity-90">
-              <Cpu className="w-4 h-4 shrink-0" />
+              <Sparkles className="w-4 h-4 shrink-0" />
               <span>الرؤية التعليمية</span>
             </div>
             <h2 className="text-xl sm:text-3xl font-black leading-snug">
               {siteConfig.teacher.tagline}
             </h2>
             <p className="text-xs sm:text-sm opacity-90 leading-relaxed font-medium">
-              نركز على بناء العقلية الهندسية للطالب منذ الخطوة الأولى — نربط كل قاعدة برمجية ومفهوم في الذكاء الاصطناعي بتطبيقات عملية وأمثلة امتحانية واقعية.
+              نركّز على بناء مهارات اللغة الأربعة للطالب (Listening · Speaking · Reading · Writing) منذ الصف الأول الابتدائي وحتى إتقان منهج الثانوية العامة والروايات المقررة.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-extrabold">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/15">
-                <Code2 className="w-4 h-4 shrink-0" />
-                <span>تأسيس برمجي عملي</span>
+                <Headphones className="w-4 h-4 shrink-0" />
+                <span>نطق صوتي وصوتيات (Phonics)</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/15">
                 <Award className="w-4 h-4 shrink-0" />
-                <span>تأهيل كامل للامتحان</span>
+                <span>تأهيل كامل لامتحان الوزارة</span>
               </span>
             </div>
           </div>

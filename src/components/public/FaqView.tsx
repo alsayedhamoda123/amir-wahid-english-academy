@@ -12,7 +12,7 @@ import {
   ExternalLink,
   Search,
   MessageCircle,
-  Terminal,
+  BookOpen,
 } from 'lucide-react';
 
 export const FaqView: React.FC = () => {
@@ -97,7 +97,7 @@ export const FaqView: React.FC = () => {
         {/* قائمة الأسئلة */}
         {filteredFaqs.length === 0 ? (
           <div className="th-card text-center py-14 p-6 space-y-2">
-            <Terminal className="w-9 h-9 text-[var(--th-text-muted)] mx-auto opacity-60" />
+            <BookOpen className="w-9 h-9 text-[var(--th-text-muted)] mx-auto opacity-60" />
             <h2 className="text-sm sm:text-base font-black text-[var(--th-text)]">
               لم يتم العثور على نتائج مطابقة لبحثك
             </h2>

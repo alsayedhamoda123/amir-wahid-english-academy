@@ -108,7 +108,7 @@ export const ALL_THEME_STYLES: ThemeStyle[] = [
 const RAW_THEMES = (themesData as { schemaVersion: number; count: number; themes: ThemePack[] }).themes;
 
 export const THEMES_100: ThemePack[] = RAW_THEMES;
-export const DEFAULT_THEME_ID = 'midnight-indigo';
+export const DEFAULT_THEME_ID = 'emerald-academy';
 export const DEFAULT_LIGHT_THEME_ID = 'emerald-academy';
 
 const FONT_LINK_ID = 'active-theme-google-font';

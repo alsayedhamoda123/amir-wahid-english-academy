@@ -428,8 +428,7 @@ export const CourseDetailsView: React.FC = () => {
                 <img
                   src={siteConfig.teacher.avatarUrl}
                   alt={siteConfig.teacher.name}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
               <div className="space-y-2 min-w-0">
@@ -653,7 +652,7 @@ export const CourseDetailsView: React.FC = () => {
                       className="w-4 h-4 shrink-0"
                       style={{ color: 'var(--th-success)' }}
                     />
-                    <span>محرر أكواد تفاعلي داخل الدروس</span>
+                    <span>نطق صوتي تفاعلي وجداول مفردات داخل الدروس</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <CheckCircle2

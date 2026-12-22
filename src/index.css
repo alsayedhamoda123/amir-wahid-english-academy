@@ -5,6 +5,8 @@
 @layer base {
   :root {
     --font-sans: 'Cairo', system-ui, -apple-system, sans-serif;
+    --font-en-sans: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+    --font-en-serif: 'Playfair Display', Georgia, serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
     /* Ustaz Design System — Default Midnight Indigo Tokens */
@@ -80,6 +82,14 @@
 
   code, pre, .font-mono {
     font-family: var(--font-mono);
+  }
+
+  .font-en {
+    font-family: var(--font-en-sans);
+  }
+
+  .font-en-serif {
+    font-family: var(--font-en-serif);
   }
 
   button, a, input, select, textarea {

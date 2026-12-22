@@ -265,15 +265,15 @@ export const TeacherDashboard: React.FC = () => {
       isFree: newCourseIsFree,
       thumbnail:
         newCourseThumb.trim() ||
-        'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?auto=format&fit=crop&w=900&q=80',
+        '/assets/english/cover-secondary-english.jpg',
       description:
         newCourseDesc.trim() ||
-        'كورس متكامل يغطي كافة أجزاء المنهج بأسلوب عملي مبسط مع محرر أكواد تفاعلي.',
-      requirements: ['لا يشترط خبرة سابقة', 'جهاز موبايل أو كمبيوتر للتطبيق'],
+        'كورس متكامل يغطي كافة وحدات المنهج بأسلوب مبسط مع نطق صوتي وتدريبات تفاعلية.',
+      requirements: ['لا يشترط خبرة سابقة', 'جهاز موبايل أو كمبيوتر للتطبيق والمذاكرة'],
       whatYouWillLearn: [
-        'فهم أساسيات البرمجة وحل المشكلات',
-        'التدريب العملي على كتابة الكود',
-        'حل اختبارات الوزارة والتابلت',
+        'إتقان المفردات والتعبيرات الرئيسية بالنطق الصحيح',
+        'فهم القواعد اللغوية وحل أسئلة الفهم والتطبيق',
+        'التدريب على القراءة والكتابة وامتحانات الوزارة',
       ],
       published: true,
       modules: [
@@ -906,7 +906,7 @@ export const TeacherDashboard: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hamouda-platform-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `anir-english-backup-${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('تم تحميل نسخة احتياطية كاملة من قاعدة البيانات (JSON)', 'success');
