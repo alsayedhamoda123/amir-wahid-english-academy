@@ -46,7 +46,7 @@ export const HomeView: React.FC = () => {
       enTitle: 'Primary Stage · G1–G6',
       desc: 'تأسيس الحروف والأصوات (Phonics)، الكلمات اليومية، القواعد الأساسية، والقصص القصيرة.',
       count: '6 كورسات',
-      cover: '/assets/english/cover-primary-english.jpg',
+      cover: './assets/english/cover-primary-english.jpg',
     },
     {
       id: 'prep',
@@ -54,7 +54,7 @@ export const HomeView: React.FC = () => {
       enTitle: 'Preparatory · Prep 1–3',
       desc: 'تطوير المحادثة، القواعد المتوسطة، كتابة الإيميل والفقرة، وتأهيل الشهادة الإعدادية.',
       count: '3 كورسات',
-      cover: '/assets/english/cover-prep-english.jpg',
+      cover: './assets/english/cover-prep-english.jpg',
     },
     {
       id: 'secondary',
@@ -62,7 +62,7 @@ export const HomeView: React.FC = () => {
       enTitle: 'Secondary · Sec 1–3',
       desc: 'تغطية شاملة لوحدات المنهج الجديد، القواعد المتقدمة، المقالات، والروايات المقررة.',
       count: '3 كورسات',
-      cover: '/assets/english/cover-secondary-english.jpg',
+      cover: './assets/english/cover-secondary-english.jpg',
     },
   ];
 

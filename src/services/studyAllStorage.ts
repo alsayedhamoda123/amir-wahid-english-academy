@@ -193,7 +193,7 @@ export function mapStudyAllCourseToPublicCourse(bundle: CourseWithSectionsAndLes
     thumbnail:
       cover && !cover.startsWith('studyall://media/')
         ? cover
-        : '/assets/english/cover-secondary-english.jpg',
+        : './assets/english/cover-secondary-english.jpg',
     videoPreviewUrl: course.videoPreviewUrl || undefined,
     description: course.description || '',
     requirements: Array.isArray(course.requirements) ? course.requirements : [],

@@ -265,7 +265,7 @@ export const TeacherDashboard: React.FC = () => {
       isFree: newCourseIsFree,
       thumbnail:
         newCourseThumb.trim() ||
-        '/assets/english/cover-secondary-english.jpg',
+        './assets/english/cover-secondary-english.jpg',
       description:
         newCourseDesc.trim() ||
         'كورس متكامل يغطي كافة وحدات المنهج بأسلوب مبسط مع نطق صوتي وتدريبات تفاعلية.',

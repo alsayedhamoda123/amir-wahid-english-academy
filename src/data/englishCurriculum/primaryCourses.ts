@@ -6,7 +6,7 @@
 
 import { BuiltEnglishCourse, buildEnglishCourse } from './builders';
 
-const PRIMARY_COVER = '/assets/english/cover-primary-english.jpg';
+const PRIMARY_COVER = './assets/english/cover-primary-english.jpg';
 
 export const primaryCourses: BuiltEnglishCourse[] = [
   // ========================================================================

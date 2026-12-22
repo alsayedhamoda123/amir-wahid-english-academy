@@ -198,7 +198,7 @@ export const Hero: React.FC = () => {
                   style={{ borderRadius: 'var(--th-radius-md)' }}
                 >
                   <img
-                    src={siteConfig.teacher.coverUrl || '/assets/english/hero-english-academy.jpg'}
+                    src={siteConfig.teacher.coverUrl || './assets/english/hero-english-academy.jpg'}
                     alt={`${siteConfig.teacher.name} - ${siteConfig.teacher.title}`}
                     className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
                   />

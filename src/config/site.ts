@@ -257,7 +257,7 @@ export const defaultSiteConfig: SiteConfig = {
     rating: 4.98,
     successRate: 99.6,
     avatarUrl: academyEmblemDataUrl,
-    coverUrl: '/assets/english/hero-english-academy.jpg',
+    coverUrl: './assets/english/hero-english-academy.jpg',
     codePreviewSnippet: 'Fluency = Vocabulary + Grammar + Daily Practice',
     dailyEnglishCards: defaultDailyEnglishCards,
   },
@@ -570,8 +570,8 @@ function loadInitialConfig(): SiteConfig {
           ...(parsed.teacher || {}),
           avatarUrl:
             !parsed.teacher?.avatarUrl ||
-            parsed.teacher.avatarUrl === '/assets/english/teacher-emblem.jpg' ||
-            parsed.teacher.avatarUrl === '/assets/english/academy-emblem.jpg'
+            parsed.teacher.avatarUrl.includes('teacher-emblem.jpg') ||
+            parsed.teacher.avatarUrl.includes('academy-emblem.jpg')
               ? defaultSiteConfig.teacher.avatarUrl
               : parsed.teacher.avatarUrl,
           dailyEnglishCards:

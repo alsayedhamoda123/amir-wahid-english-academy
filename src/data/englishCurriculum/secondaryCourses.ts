@@ -9,7 +9,7 @@
 
 import { BuiltEnglishCourse, buildEnglishCourse } from './builders';
 
-const SECONDARY_COVER = '/assets/english/cover-secondary-english.jpg';
+const SECONDARY_COVER = './assets/english/cover-secondary-english.jpg';
 
 export const secondaryCourses: BuiltEnglishCourse[] = [
   // ========================================================================
