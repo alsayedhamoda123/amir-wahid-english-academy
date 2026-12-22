@@ -263,7 +263,7 @@ export function buildEnglishCourse(spec: CourseSpec): BuiltEnglishCourse {
         title: lesson.title,
         lessonType: 'STANDARD',
         durationMinutes: lesson.durationMinutes ?? 25,
-        isFreePreview: Boolean(lesson.isFreePreview ?? (sIdx === 0 && lIdx === 0)),
+        isFreePreview: spec.price === 0 || Boolean(lesson.isFreePreview ?? (sIdx === 0 && lIdx === 0)),
         isLocked: false,
         contentJson: serializeContentBlocks(p1Blocks),
         orderIndex: lIdx,

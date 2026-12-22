@@ -21,8 +21,7 @@ export const primaryCourses: BuiltEnglishCourse[] = [
     grade: 'prim1',
     gradeLabel: '1 ابتدائي',
     level: 'مبتدئ',
-    price: 150,
-    originalPrice: 220,
+    price: 0,
     featuredBadge: 'تأسيس شامل',
     coverUrl: PRIMARY_COVER,
     whatYouWillLearn: [
@@ -291,8 +290,7 @@ export const primaryCourses: BuiltEnglishCourse[] = [
     grade: 'prim2',
     gradeLabel: '2 ابتدائي',
     level: 'مبتدئ',
-    price: 150,
-    originalPrice: 220,
+    price: 0,
     coverUrl: PRIMARY_COVER,
     whatYouWillLearn: [
       'استخدام This is / That is و There is / There is not',
@@ -509,8 +507,7 @@ export const primaryCourses: BuiltEnglishCourse[] = [
     grade: 'prim3',
     gradeLabel: '3 ابتدائي',
     level: 'مبتدئ',
-    price: 150,
-    originalPrice: 230,
+    price: 0,
     coverUrl: PRIMARY_COVER,
     whatYouWillLearn: [
       'التحدث عن الروتين اليومي ووصف الأشخاص والأماكن',
@@ -672,8 +669,7 @@ export const primaryCourses: BuiltEnglishCourse[] = [
     grade: 'prim4',
     gradeLabel: '4 ابتدائي',
     level: 'متوسط',
-    price: 150,
-    originalPrice: 240,
+    price: 0,
     coverUrl: PRIMARY_COVER,
     whatYouWillLearn: [
       'صياغة جمل وصفية ومقارنات صحيحة (Comparatives & Superlatives)',
@@ -834,8 +830,7 @@ export const primaryCourses: BuiltEnglishCourse[] = [
     grade: 'prim5',
     gradeLabel: '5 ابتدائي',
     level: 'متوسط',
-    price: 150,
-    originalPrice: 240,
+    price: 0,
     coverUrl: PRIMARY_COVER,
     whatYouWillLearn: [
       'التمييز بين الأسماء المعدودة وغير المعدودة مع some / any',
@@ -958,8 +953,7 @@ export const primaryCourses: BuiltEnglishCourse[] = [
     grade: 'prim6',
     gradeLabel: '6 ابتدائي',
     level: 'متوسط',
-    price: 150,
-    originalPrice: 250,
+    price: 0,
     featuredBadge: 'تمهيد إعدادي',
     coverUrl: PRIMARY_COVER,
     whatYouWillLearn: [

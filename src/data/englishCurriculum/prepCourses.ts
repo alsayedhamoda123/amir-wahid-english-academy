@@ -21,8 +21,7 @@ export const prepCourses: BuiltEnglishCourse[] = [
     grade: 'prep1',
     gradeLabel: '1 إعدادي',
     level: 'متوسط',
-    price: 200,
-    originalPrice: 280,
+    price: 0,
     coverUrl: PREP_COVER,
     whatYouWillLearn: [
       'إتقان مفردات الحياة الرقمية والتعلم والقدوة والحضارة المصرية',
@@ -183,8 +182,7 @@ export const prepCourses: BuiltEnglishCourse[] = [
     grade: 'prep2',
     gradeLabel: '2 إعدادي',
     level: 'متوسط',
-    price: 200,
-    originalPrice: 300,
+    price: 0,
     featuredBadge: 'محدّث 2026',
     coverUrl: PREP_COVER,
     whatYouWillLearn: [
@@ -387,8 +385,7 @@ export const prepCourses: BuiltEnglishCourse[] = [
     grade: 'prep3',
     gradeLabel: '3 إعدادي',
     level: 'متقدم',
-    price: 220,
-    originalPrice: 320,
+    price: 0,
     featuredBadge: 'الشهادة الإعدادية',
     coverUrl: PREP_COVER,
     whatYouWillLearn: [

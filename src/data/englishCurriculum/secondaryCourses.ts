@@ -24,8 +24,7 @@ export const secondaryCourses: BuiltEnglishCourse[] = [
     grade: 'sec1',
     gradeLabel: '1 ثانوي',
     level: 'متوسط',
-    price: 250,
-    originalPrice: 350,
+    price: 0,
     featuredBadge: 'النظام الجديد',
     coverUrl: SECONDARY_COVER,
     whatYouWillLearn: [
@@ -189,8 +188,7 @@ export const secondaryCourses: BuiltEnglishCourse[] = [
     grade: 'sec2',
     gradeLabel: '2 ثانوي',
     level: 'متقدم',
-    price: 280,
-    originalPrice: 380,
+    price: 0,
     coverUrl: SECONDARY_COVER,
     whatYouWillLearn: [
       'إتقان الفارق بين الصفات والأحوال (Adjectives vs. Adverbs) والمقارنات المتقدمة',
@@ -342,10 +340,7 @@ export const secondaryCourses: BuiltEnglishCourse[] = [
     grade: 'sec3',
     gradeLabel: '3 ثانوي',
     level: 'متقدم',
-    price: 300,
-    originalPrice: 450,
-    discountPrice: 250,
-    discountLabel: 'عرض الثانوية العامة',
+    price: 0,
     featuredBadge: 'الأكثر طلباً',
     coverUrl: SECONDARY_COVER,
     whatYouWillLearn: [
