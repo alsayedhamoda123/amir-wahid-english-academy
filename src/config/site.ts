@@ -5,6 +5,7 @@
  */
 
 import type { ThemeOverrides } from '../lib/themeEngine';
+import academyEmblemDataUrl from '../assets/english/academy-emblem.jpg?inline';
 
 export interface FeatureFlags {
   courses: boolean;
@@ -255,7 +256,7 @@ export const defaultSiteConfig: SiteConfig = {
     coursesCount: 12,
     rating: 4.98,
     successRate: 99.6,
-    avatarUrl: '/assets/english/academy-emblem.jpg',
+    avatarUrl: academyEmblemDataUrl,
     coverUrl: '/assets/english/hero-english-academy.jpg',
     codePreviewSnippet: 'Fluency = Vocabulary + Grammar + Daily Practice',
     dailyEnglishCards: defaultDailyEnglishCards,
@@ -329,7 +330,7 @@ export const defaultSiteConfig: SiteConfig = {
   contact: {
     whatsapp: '+201000000000',
     whatsappDirectUrl:
-      'https://wa.me/201000000000?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%B3%D8%AA%D8%B1%20%D8%A3%D9%86%D9%8A%D8%B1%20%D9%88%D8%AD%D9%8A%D8%AF%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%83%D9%88%D8%B1%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%A5%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A%D8%A9',
+      'https://wa.me/201000000000?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%B3%D8%AA%D8%B1%20%D8%A3%D9%85%D9%8A%D8%B1%20%D9%88%D8%AD%D9%8A%D8%AF%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%83%D9%88%D8%B1%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%A5%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A%D8%A9',
     telegram: 'https://t.me/+201000000000',
     youtube: 'https://youtube.com',
     facebook: 'https://facebook.com',
@@ -569,7 +570,8 @@ function loadInitialConfig(): SiteConfig {
           ...(parsed.teacher || {}),
           avatarUrl:
             !parsed.teacher?.avatarUrl ||
-            parsed.teacher.avatarUrl === '/assets/english/teacher-emblem.jpg'
+            parsed.teacher.avatarUrl === '/assets/english/teacher-emblem.jpg' ||
+            parsed.teacher.avatarUrl === '/assets/english/academy-emblem.jpg'
               ? defaultSiteConfig.teacher.avatarUrl
               : parsed.teacher.avatarUrl,
           dailyEnglishCards:

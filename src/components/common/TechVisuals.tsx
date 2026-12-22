@@ -5,12 +5,13 @@
 
 import React, { useRef, useState } from 'react';
 import { BookOpen } from 'lucide-react';
+import academyEmblemDataUrl from '../../assets/english/academy-emblem.jpg?inline';
 
 export const ASSETS_3D = {
   heroSculpture: '/assets/english/hero-english-academy.jpg',
   coursesWorkspace: '/assets/english/cover-secondary-english.jpg',
   learningProgress: '/assets/english/cover-prep-english.jpg',
-  teacherAiCore: '/assets/english/academy-emblem.jpg',
+  teacherAiCore: academyEmblemDataUrl,
   faqKnowledge: '/assets/english/cover-primary-english.jpg',
 } as const;
 
