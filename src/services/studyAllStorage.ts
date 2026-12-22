@@ -18,13 +18,13 @@ import { Course, CourseCoupon, Lesson, Module, Quiz } from '../types';
 import { storage } from './storage';
 
 const KEYS = {
-  COURSES: 'anir_studyall_courses_v1',
-  QUESTIONS: 'anir_studyall_questions_v1',
-  EXAMS: 'anir_studyall_exams_v1',
-  ATTEMPTS: 'anir_studyall_exam_attempts_v1',
-  PROGRESS: 'anir_studyall_course_progress_v1',
-  FORM_SUBMISSIONS: 'anir_studyall_form_submissions_v1',
-  COUPONS: 'anir_english_coupons_v1',
+  COURSES: 'amir_studyall_courses_v1',
+  QUESTIONS: 'amir_studyall_questions_v1',
+  EXAMS: 'amir_studyall_exams_v1',
+  ATTEMPTS: 'amir_studyall_exam_attempts_v1',
+  PROGRESS: 'amir_studyall_course_progress_v1',
+  FORM_SUBMISSIONS: 'amir_studyall_form_submissions_v1',
+  COUPONS: 'amir_english_coupons_v1',
 };
 
 export interface EffectiveCoursePrice {

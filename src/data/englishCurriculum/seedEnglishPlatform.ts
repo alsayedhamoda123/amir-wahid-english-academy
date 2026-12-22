@@ -1,7 +1,7 @@
 /**
  * @file seedEnglishPlatform.ts
  * محرك التهيئة الذكي (Idempotent Seed) لتحميل الـ 12 كورساً كاملةً + بنك الأسئلة العالمي + الـ 12 امتحاناً
- * مرة واحدة فقط عند أول تشغيل (بمفتاح إصدار `anir_english_seed_v1`) دون المساس بتعديلات المدرس لاحقاً.
+ * مرة واحدة فقط عند أول تشغيل (بمفتاح إصدار `amir_english_seed_v1`) دون المساس بتعديلات المدرس لاحقاً.
  */
 
 import { studyAllStorage } from '../../services/studyAllStorage';
@@ -10,7 +10,7 @@ import { prepCourses } from './prepCourses';
 import { secondaryCourses } from './secondaryCourses';
 import type { BuiltEnglishCourse } from './builders';
 
-export const ENGLISH_SEED_VERSION_KEY = 'anir_english_seed_version_v1';
+export const ENGLISH_SEED_VERSION_KEY = 'amir_english_seed_version_v1';
 export const CURRENT_ENGLISH_SEED_VERSION = '2026.1';
 
 export const ALL_ENGLISH_COURSES: BuiltEnglishCourse[] = [

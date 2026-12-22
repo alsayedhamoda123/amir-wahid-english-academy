@@ -109,7 +109,7 @@ const LegacyCoursePlayer: React.FC = () => {
   const nextLesson = currentLessonIndex < allLessons.length - 1 ? allLessons[currentLessonIndex + 1] : null;
 
   const [activeTab, setActiveTab] = useState<'notes' | 'code' | 'files'>('notes');
-  const [code, setCode] = useState(currentLesson?.codeSnippet || 'Welcome to Mr. Anir Wahid English Academy!');
+  const [code, setCode] = useState(currentLesson?.codeSnippet || 'Welcome to Mr. Amir Wahid English Academy!');
   const [consoleOutput, setConsoleOutput] = useState<string[]>([]);
   const [isRunningCode, setIsRunningCode] = useState(false);
 

@@ -27,16 +27,16 @@ import {
 import { studyAllStorage } from './studyAllStorage';
 
 const STORAGE_KEYS = {
-  COURSES: 'anir_english_courses_v1',
-  QUIZZES: 'anir_english_quizzes_v1',
-  STUDENTS: 'anir_english_students_v1',
-  PAYMENTS: 'anir_english_payments_v1',
-  ANNOUNCEMENTS: 'anir_english_announcements_v1',
-  ACTIVATION_CODES: 'anir_english_codes_v1',
-  ACTIVE_STUDENT_ID: 'anir_english_active_student_id_v1',
-  GROUPS: 'anir_english_groups_v1',
-  AUDIT_LOG: 'anir_english_audit_log_v1',
-  CUSTOM_THEMES: 'anir_english_custom_themes_v1',
+  COURSES: 'amir_english_courses_v1',
+  QUIZZES: 'amir_english_quizzes_v1',
+  STUDENTS: 'amir_english_students_v1',
+  PAYMENTS: 'amir_english_payments_v1',
+  ANNOUNCEMENTS: 'amir_english_announcements_v1',
+  ACTIVATION_CODES: 'amir_english_codes_v1',
+  ACTIVE_STUDENT_ID: 'amir_english_active_student_id_v1',
+  GROUPS: 'amir_english_groups_v1',
+  AUDIT_LOG: 'amir_english_audit_log_v1',
+  CUSTOM_THEMES: 'amir_english_custom_themes_v1',
 };
 
 export const STORAGE_SCHEMA_VERSION = 4;

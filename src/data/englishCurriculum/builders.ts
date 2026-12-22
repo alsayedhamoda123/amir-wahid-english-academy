@@ -91,7 +91,7 @@ export interface BuiltEnglishCourse {
   exam: StudyAllExamEntity;
 }
 
-const AUTHOR = 'المستر أنير وحيد';
+const AUTHOR = 'المستر أمير وحيد';
 const SUBJECT = 'اللغة الإنجليزية';
 const BASE_TS = 1766000000000;
 
@@ -349,7 +349,7 @@ export function buildEnglishCourse(spec: CourseSpec): BuiltEnglishCourse {
       coverUrl: spec.coverUrl,
       coverImageUrl: spec.coverUrl,
       authorName: AUTHOR,
-      ownerId: 'teacher-anir-wahid',
+      ownerId: 'teacher-amir-wahid',
       visibility: 'PUBLIC',
       isPublished: true,
       isFree: spec.price === 0,

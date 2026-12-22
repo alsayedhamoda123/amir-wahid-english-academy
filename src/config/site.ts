@@ -212,8 +212,8 @@ export const defaultDailyEnglishCards: DailyEnglishCard[] = [
     ipa: '/breɪk ðiː aɪs/',
     partOfSpeech: 'idiom',
     arabicMeaning: 'يكسر حاجز الجمود / يبدأ التعارف',
-    example: 'Mr. Anir started the class with a fun game to break the ice.',
-    exampleTranslation: 'بدأ المستر أنير الحصة بلعبة ممتعة لكسر حاجز الجمود.',
+    example: 'Mr. Amir started the class with a fun game to break the ice.',
+    exampleTranslation: 'بدأ المستر أمير الحصة بلعبة ممتعة لكسر حاجز الجمود.',
     tip: 'تعبير اصطلاحي شائع جداً في المحادثة وامتحانات الثانوية.',
   },
   {
@@ -243,8 +243,8 @@ export const defaultSiteConfig: SiteConfig = {
   },
   featureFlags: { ...defaultFeatureFlags },
   teacher: {
-    name: 'المستر أنير وحيد',
-    shortName: 'أنير وحيد',
+    name: 'المستر أمير وحيد',
+    shortName: 'أمير وحيد',
     honorific: 'المستر',
     title: 'مدرس اللغة الإنجليزية',
     subject: 'اللغة الإنجليزية',
@@ -266,10 +266,10 @@ export const defaultSiteConfig: SiteConfig = {
     adminPortalLabel: 'بوابة الإدارة',
   },
   brand: {
-    name: 'أكاديمية المستر أنير وحيد للغة الإنجليزية',
-    shortName: 'AnirEnglish',
+    name: 'أكاديمية المستر أمير وحيد للغة الإنجليزية',
+    shortName: 'AmirEnglish',
     slogan: 'منصتك المتكاملة لتعلم اللغة الإنجليزية من أولى ابتدائي لتالتة ثانوي',
-    logoText: 'أنير وحيد',
+    logoText: 'أمير وحيد',
     logoIcon: 'BookOpen',
     footerNote: 'منصة متخصصة في تدريس اللغة الإنجليزية لجميع المراحل الدراسية في مصر',
   },
@@ -305,14 +305,14 @@ export const defaultSiteConfig: SiteConfig = {
     vodafoneCash: {
       enabled: true,
       number: '01000000000',
-      accountName: 'المستر أنير وحيد',
+      accountName: 'المستر أمير وحيد',
       instructions:
         'حول قيمة الاشتراك إلى رقم المحفظة الموضح أعلاه (يمكنك تحديثه من لوحة المدرس)، ثم أرسل رقم الطلب عبر واتساب لاستلام كود التفعيل الفوري.',
     },
     instapay: {
       enabled: true,
-      identifier: 'anirwahid@instapay',
-      accountName: 'Mr. Anir Wahid',
+      identifier: 'amirwahid@instapay',
+      accountName: 'Mr. Amir Wahid',
       instructions:
         'حول لحظياً عبر تطبيق InstaPay إلى العنوان الموضح أعلاه، ثم أرسل رقم الطلب على واتساب لاستلام كود تفعيل الكورس.',
     },
@@ -321,7 +321,7 @@ export const defaultSiteConfig: SiteConfig = {
       bankName: 'البنك الأهلي المصري (NBE)',
       accountNumber: '000000000000000',
       iban: 'EG0000000000000000000000000',
-      holderName: 'أنير وحيد',
+      holderName: 'أمير وحيد',
       instructions:
         'عند التحويل البنكي يرجى الاحتفاظ برقم المرجع وإرساله مع رقم الطلب لاستلام كود التفعيل.',
     },
@@ -333,7 +333,7 @@ export const defaultSiteConfig: SiteConfig = {
     telegram: 'https://t.me/+201000000000',
     youtube: 'https://youtube.com',
     facebook: 'https://facebook.com',
-    email: 'contact@anirenglish.eg',
+    email: 'contact@amirenglish.eg',
     phone: '+201000000000',
     supportHours: 'يومياً من 10 صباحاً حتى 11 مساءً',
   },
@@ -449,7 +449,7 @@ export const defaultSiteConfig: SiteConfig = {
     hero: {
       badge: 'المنهج المصري 2025/2026 · من 1 ابتدائي حتى 3 ثانوي',
       title: 'اتقن الإنجليزية صح مع',
-      highlight: 'المستر أنير وحيد',
+      highlight: 'المستر أمير وحيد',
       subtitle:
         'أكاديمية لغوية متكاملة تضم 12 كورساً هرمياً منظماً (وحدات ← دروس ← صفحات شرح وتدريبات) مع نطق صوتي تفاعلي، قواعد مبسطة، وروايات الثانوية العامة.',
       primaryCta: 'استكشف الـ 12 كورساً',
@@ -488,7 +488,7 @@ export const defaultSiteConfig: SiteConfig = {
         studentName: 'سلمى أحمد عبد الرحمن',
         grade: 'تالتة ثانوي',
         quote:
-          'طريقة المستر أنير وحيد في تقسيم كل درس لصفحات كلمات وجرامر وقراءة ثم كويز فوري خلتني أراجع المنهج كامل وأقفل الامتحان بثقة.',
+          'طريقة المستر أمير وحيد في تقسيم كل درس لصفحات كلمات وجرامر وقراءة ثم كويز فوري خلتني أراجع المنهج كامل وأقفل الامتحان بثقة.',
         score: '49.5 / 50',
         school: 'الثانوية العامة',
       },
@@ -534,12 +534,12 @@ export const defaultSiteConfig: SiteConfig = {
         id: '4',
         question: 'إزاي أشترك في كورس أو أفعّل كود التفعيل الخاص بي؟',
         answer:
-          'اضغط على "اشترك الآن" في الكورس المطلوب لتظهر لك تفاصيل الدفع ورقم الطلب، أو اضغط على "تفعيل كود" وأدخل الكود الذي استلمته من المستر أنير وحيد ليفتح الكورس فوراً.',
+          'اضغط على "اشترك الآن" في الكورس المطلوب لتظهر لك تفاصيل الدفع ورقم الطلب، أو اضغط على "تفعيل كود" وأدخل الكود الذي استلمته من المستر أمير وحيد ليفتح الكورس فوراً.',
       },
     ],
     ctaBanner: {
       badge: 'رحلتك نحو الدرجة النهائية في اللغة الإنجليزية',
-      title: 'ابدأ التعلم الآن مع المستر أنير وحيد',
+      title: 'ابدأ التعلم الآن مع المستر أمير وحيد',
       subtitle:
         'اختر صفك الدراسي من الابتدائي حتى الثالث الثانوي، جرّب الحصة المجانية، وفعّل كورسـك في ثوانٍ.',
       primaryBtn: 'تصفح الـ 12 كورساً',
@@ -548,7 +548,7 @@ export const defaultSiteConfig: SiteConfig = {
   },
 };
 
-const CONFIG_STORAGE_KEY = 'anir_english_site_config_v1';
+const CONFIG_STORAGE_KEY = 'amir_english_site_config_v1';
 
 function loadInitialConfig(): SiteConfig {
   try {

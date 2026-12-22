@@ -1,6 +1,6 @@
 /**
  * @file HomeView.tsx
- * الصفحة الرئيسية لأكاديمية المستر أنير وحيد للغة الإنجليزية
+ * الصفحة الرئيسية لأكاديمية المستر أمير وحيد للغة الإنجليزية
  * تعرض: الواجهة الرئيسية + المراحل الثلاث + المميزات + أحدث الكورسات + خطوات البدء + آراء الطلاب + CTA.
  */
 
@@ -167,7 +167,7 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. لماذا أكاديمية المستر أنير وحيد؟ */}
+      {/* 3. لماذا أكاديمية المستر أمير وحيد؟ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-right space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
